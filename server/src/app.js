@@ -1,11 +1,13 @@
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
+const mongoose = require('mongoose');
 const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const mongoSanitize = require('express-mongo-sanitize');
 const { UPLOADS_DIR } = require('./utils/uploadHelper');
+const { isCloudinaryConfigured } = require('./config/cloudinary');
 const { notFound, errorHandler } = require('./middleware/error.middleware');
 
 const authRoutes = require('./routes/auth.routes');
@@ -81,7 +83,14 @@ app.use(mongoSanitize());
 app.use('/uploads', express.static(UPLOADS_DIR));
 
 app.get('/api/v1/health', (req, res) => {
-  res.status(200).json({ success: true, status: 'ok', service: 'Shri Industries API' });
+  const dbConnected = mongoose.connection.readyState === 1;
+  res.status(dbConnected ? 200 : 503).json({
+    success: dbConnected,
+    status: dbConnected ? 'ok' : 'degraded',
+    service: 'Shri Industries API',
+    database: dbConnected ? 'connected' : 'disconnected',
+    cloudinaryConfigured: isCloudinaryConfigured(),
+  });
 });
 
 app.use('/api/v1/auth', authRoutes);
