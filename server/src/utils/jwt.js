@@ -20,7 +20,7 @@ const verifyToken = (token) => {
 
 const getCookieOptions = () => {
   const isProd = process.env.NODE_ENV === 'production';
-  const sameSite = process.env.COOKIE_SAME_SITE || 'lax';
+  const sameSite = process.env.COOKIE_SAME_SITE || (isProd ? 'none' : 'lax');
   return {
     httpOnly: true,
     secure: isProd || sameSite === 'none',
