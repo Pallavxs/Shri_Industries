@@ -5,15 +5,31 @@ const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { signToken, getCookieOptions } = require('../utils/jwt');
 
-const sanitizeUser = (user) => ({
-  id: user._id,
-  name: user.name,
-  email: user.email,
-  phone: user.phone,
-  role: user.role,
-  isActive: user.isActive,
+const sanitizeUser = (user) => {
+  const pic = user.profilePicture?.url ? user.profilePicture : user.avatar || { url: '', publicId: '' };
+  return {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    role: user.role,
+    isActive: user.isActive,
+    profilePicture: pic,
+    avatar: pic,
+    businessName: user.businessName || '',
+  businessAddress: user.businessAddress || '',
+  notificationPreferences: user.notificationPreferences || {
+    enquiryUpdates: true,
+    productAnnouncements: false,
+    newsletter: false,
+    businessUpdates: false,
+  },
+  deactivationRequested: Boolean(user.deactivationRequested),
+  deactivationRequestedAt: user.deactivationRequestedAt || null,
   createdAt: user.createdAt,
-});
+  updatedAt: user.updatedAt,
+  };
+};
 
 const register = asyncHandler(async (req, res, next) => {
   const { name, email, phone, password } = req.body;

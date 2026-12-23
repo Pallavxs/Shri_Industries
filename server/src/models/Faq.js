@@ -14,7 +14,13 @@ const faqSchema = new mongoose.Schema(
       trim: true,
       maxlength: [2000, 'Answer cannot exceed 2000 characters'],
     },
-    order: {
+    category: {
+      type: String,
+      trim: true,
+      default: 'General',
+      maxlength: [80, 'Category cannot exceed 80 characters'],
+    },
+    displayOrder: {
       type: Number,
       default: 0,
     },
@@ -28,6 +34,6 @@ const faqSchema = new mongoose.Schema(
   }
 );
 
-faqSchema.index({ isPublished: 1, order: 1, createdAt: 1 });
+faqSchema.index({ isPublished: 1, category: 1, displayOrder: 1, createdAt: 1 });
 
 module.exports = mongoose.model('Faq', faqSchema);

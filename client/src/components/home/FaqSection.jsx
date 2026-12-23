@@ -1,9 +1,47 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import SectionHeading from '../common/SectionHeading';
+import ErrorState from '../common/ErrorState';
 
-export default function FaqSection({ faqs = [] }) {
+export default function FaqSection({ faqs = [], loading = false, error = '', onRetry }) {
   const [openIndex, setOpenIndex] = useState(0);
+  const [selectedCategory, setSelectedCategory] = useState('All');
+
+  const categories = useMemo(() => {
+    const set = new Set(faqs.map((f) => f.category || 'General'));
+    return ['All', ...Array.from(set)];
+  }, [faqs]);
+
+  const filteredFaqs = useMemo(() => {
+    if (selectedCategory === 'All') return faqs;
+    return faqs.filter((f) => (f.category || 'General') === selectedCategory);
+  }, [faqs, selectedCategory]);
+
+  if (loading) {
+    return (
+      <section id="faq" className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+        <SectionHeading
+          eyebrow="Frequently Asked Questions"
+          title="Helpful Answers for Buyers & Partners"
+          subtitle="Loading questions..."
+          centered
+        />
+        <div className="mt-8 space-y-3">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="h-14 animate-pulse rounded-2xl bg-slate-100" />
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section id="faq" className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+        <ErrorState message={error} onRetry={onRetry} />
+      </section>
+    );
+  }
 
   if (!Array.isArray(faqs) || faqs.length === 0) {
     return null;
@@ -18,8 +56,30 @@ export default function FaqSection({ faqs = [] }) {
         centered
       />
 
+      {categories.length > 2 && (
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => {
+                setSelectedCategory(cat);
+                setOpenIndex(0);
+              }}
+              className={`rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+                selectedCategory === cat
+                  ? 'bg-[#082C59] text-white'
+                  : 'border border-slate-200 bg-white text-[#64748B] hover:text-[#082C59]'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="mt-8 space-y-3">
-        {faqs.map((item, idx) => {
+        {filteredFaqs.map((item, idx) => {
           const isOpen = openIndex === idx;
           return (
             <div

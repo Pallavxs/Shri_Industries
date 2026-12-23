@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Menu, X, User, LayoutDashboard, LogOut, ChevronDown, Search } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
+import UserAvatar from '../common/UserAvatar';
 import { logoutUser } from '../../redux/slices/authSlice';
 
 const navLinks = [
@@ -103,9 +104,7 @@ export default function Navbar() {
                 onClick={() => setUserMenuOpen((prev) => !prev)}
                 className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#FFF9EF] px-3.5 py-2 text-sm font-semibold text-[#17243A] hover:border-[#F04416]"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#D71920] text-xs font-bold text-white">
-                  {user.name?.charAt(0).toUpperCase()}
-                </span>
+                <UserAvatar user={user} size="xs" />
                 <span className="max-w-[120px] truncate">{user.name}</span>
                 <ChevronDown className="h-4 w-4 text-slate-400" />
               </button>
@@ -214,6 +213,13 @@ export default function Navbar() {
           <div className="mt-4 border-t border-slate-100 pt-4">
             {user ? (
               <div className="flex flex-col gap-2">
+                <div className="mb-1 flex items-center gap-2.5 rounded-xl bg-[#FFF9EF] px-3 py-2">
+                  <UserAvatar user={user} size="sm" />
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold text-[#17243A]">{user.name}</p>
+                    <p className="truncate text-[11px] capitalize text-slate-500">{user.role}</p>
+                  </div>
+                </div>
                 {user.role === 'admin' && (
                   <Link
                     to="/admin"

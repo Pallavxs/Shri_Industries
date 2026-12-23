@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { ChevronLeft, ChevronRight, Quote, Star, MessageSquare, X, Send } from 'lucide-react';
 import SectionHeading from '../common/SectionHeading';
-import { enquiryService } from '../../services/enquiryService';
+import { testimonialService } from '../../services/testimonialService';
+import ErrorState from '../common/ErrorState';
 
 function FeedbackModal({ isOpen, onClose }) {
   const [name, setName] = useState('');
@@ -22,7 +23,7 @@ function FeedbackModal({ isOpen, onClose }) {
     }
     setSubmitting(true);
     try {
-      const { data } = await enquiryService.submitFeedback({
+      const { data } = await testimonialService.submitFeedback({
         name: name.trim(),
         customerType,
         location: location.trim(),
@@ -151,10 +152,45 @@ function FeedbackModal({ isOpen, onClose }) {
   );
 }
 
-export default function TestimonialsSection({ testimonials = [] }) {
+export default function TestimonialsSection({
+  testimonials = [],
+  loading = false,
+  error = '',
+  onRetry,
+}) {
   const hasRealTestimonials = Array.isArray(testimonials) && testimonials.length > 0;
   const [startIndex, setStartIndex] = useState(0);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+
+  if (loading) {
+    return (
+      <section className="border-t border-orange-200/60 bg-white py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Customer Feedback"
+            title="What Our Customers Say"
+            subtitle="Loading verified feedback..."
+            centered
+          />
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="h-44 animate-pulse rounded-2xl bg-slate-100" />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="border-t border-orange-200/60 bg-white py-12">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <ErrorState message={error} onRetry={onRetry} />
+        </div>
+      </section>
+    );
+  }
 
   if (!hasRealTestimonials) {
     return (
@@ -272,8 +308,9 @@ export default function TestimonialsSection({ testimonials = [] }) {
                 <div>
                   <p className="font-heading text-sm font-extrabold text-[#082C59]">{item.name}</p>
                   <p className="text-xs text-[#64748B]">
-                    {[item.customerType || item.role, item.location].filter(Boolean).join(' • ') ||
-                      'Verified Customer'}
+                    {[item.designation || item.customerType || item.role, item.company, item.location]
+                      .filter(Boolean)
+                      .join(' • ') || 'Verified Customer'}
                   </p>
                 </div>
               </div>

@@ -18,23 +18,23 @@ const ensureCloudinaryConfigured = () => {
   });
 };
 
-const uploadBufferToCloudinary = (buffer, folder = 'shri-industries') => {
+const uploadBufferToCloudinary = (buffer, folder = 'shri-industries', options = {}) => {
   ensureCloudinaryConfigured();
   return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      {
-        folder,
-        resource_type: 'image',
-        transformation: [{ quality: 'auto', fetch_format: 'auto' }],
-      },
-      (error, result) => {
-        if (error) return reject(error);
-        resolve({
-          url: result.secure_url,
-          publicId: result.public_id,
-        });
-      }
-    );
+    const uploadOptions = {
+      folder,
+      resource_type: 'image',
+      transformation: options.transformation || [{ quality: 'auto', fetch_format: 'auto' }],
+      ...(options.public_id ? { public_id: options.public_id, overwrite: true } : {}),
+    };
+
+    const stream = cloudinary.uploader.upload_stream(uploadOptions, (error, result) => {
+      if (error) return reject(error);
+      resolve({
+        url: result.secure_url,
+        publicId: result.public_id,
+      });
+    });
     stream.end(buffer);
   });
 };

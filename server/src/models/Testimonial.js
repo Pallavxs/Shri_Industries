@@ -8,6 +8,18 @@ const testimonialSchema = new mongoose.Schema(
       trim: true,
       maxlength: [100, 'Name cannot exceed 100 characters'],
     },
+    designation: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [100, 'Designation cannot exceed 100 characters'],
+    },
+    company: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [120, 'Company cannot exceed 120 characters'],
+    },
     customerType: {
       type: String,
       enum: ['Retailer', 'Distributor', 'Household Customer'],
@@ -23,7 +35,7 @@ const testimonialSchema = new mongoose.Schema(
       type: Number,
       min: 1,
       max: 5,
-      default: null,
+      default: 5,
     },
     location: {
       type: String,
@@ -36,6 +48,11 @@ const testimonialSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    imagePublicId: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     isPublished: {
       type: Boolean,
       default: false,
@@ -44,12 +61,16 @@ const testimonialSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    displayOrder: {
+      type: Number,
+      default: 0,
+    },
   },
   {
     timestamps: true,
   }
 );
 
-testimonialSchema.index({ isPublished: 1, isFeatured: -1, createdAt: -1 });
+testimonialSchema.index({ isPublished: 1, isFeatured: -1, displayOrder: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Testimonial', testimonialSchema);

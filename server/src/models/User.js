@@ -39,6 +39,46 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    avatar: {
+      url: { type: String, default: '' },
+      publicId: { type: String, default: '' },
+    },
+    profilePicture: {
+      url: { type: String, default: '' },
+      publicId: { type: String, default: '' },
+    },
+    businessName: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [150, 'Business name cannot exceed 150 characters'],
+    },
+    businessAddress: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [300, 'Business address cannot exceed 300 characters'],
+    },
+    notificationPreferences: {
+      enquiryUpdates: { type: Boolean, default: true },
+      productAnnouncements: { type: Boolean, default: false },
+      newsletter: { type: Boolean, default: false },
+      businessUpdates: { type: Boolean, default: false },
+    },
+    deactivationRequested: {
+      type: Boolean,
+      default: false,
+    },
+    deactivationReason: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [500, 'Reason cannot exceed 500 characters'],
+    },
+    deactivationRequestedAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true }
 );

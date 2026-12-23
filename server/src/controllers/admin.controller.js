@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const User = require('../models/User');
 const Contact = require('../models/Contact');
@@ -36,20 +37,24 @@ const getDashboardStats = asyncHandler(async (req, res) => {
 });
 
 const getUsers = asyncHandler(async (req, res) => {
-  const { search = '', role = '', page = 1, limit = 20 } = req.query;
+  const { search = '', role = '', status = '', sort = 'newest', page = 1, limit = 20 } = req.query;
   const filter = {};
   if (role) filter.role = role;
+  if (status === 'active') filter.isActive = true;
+  if (status === 'inactive') filter.isActive = false;
+
   if (search.trim()) {
     const regex = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     filter.$or = [{ name: regex }, { email: regex }, { phone: regex }];
   }
 
+  const sortOption = sort === 'oldest' ? { createdAt: 1 } : { createdAt: -1 };
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 20));
   const skip = (pageNum - 1) * limitNum;
 
   const [users, total] = await Promise.all([
-    User.find(filter).select('-password').sort({ createdAt: -1 }).skip(skip).limit(limitNum),
+    User.find(filter).select('-password').sort(sortOption).skip(skip).limit(limitNum),
     User.countDocuments(filter),
   ]);
 
@@ -60,11 +65,47 @@ const getUsers = asyncHandler(async (req, res) => {
       total,
       page: pageNum,
       pages: Math.max(1, Math.ceil(total / limitNum)),
+      limit: limitNum,
     },
   });
 });
 
+const getUserStats = asyncHandler(async (req, res) => {
+  const [total, active, inactive, admins, customers] = await Promise.all([
+    User.countDocuments(),
+    User.countDocuments({ isActive: true }),
+    User.countDocuments({ isActive: false }),
+    User.countDocuments({ role: 'admin' }),
+    User.countDocuments({ role: 'customer' }),
+  ]);
+
+  res.status(200).json({
+    success: true,
+    stats: {
+      total,
+      active,
+      inactive,
+      admins,
+      customers,
+    },
+  });
+});
+
+const getUserById = asyncHandler(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError('Invalid user ID.', 400));
+  }
+  const user = await User.findById(req.params.id).select('-password');
+  if (!user) {
+    return next(new AppError('User not found.', 404));
+  }
+  res.status(200).json({ success: true, user });
+});
+
 const toggleUserStatus = asyncHandler(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError('Invalid user ID.', 400));
+  }
   const user = await User.findById(req.params.id).select('-password');
   if (!user) {
     return next(new AppError('User not found.', 404));
@@ -89,5 +130,7 @@ const toggleUserStatus = asyncHandler(async (req, res, next) => {
 module.exports = {
   getDashboardStats,
   getUsers,
+  getUserStats,
+  getUserById,
   toggleUserStatus,
 };

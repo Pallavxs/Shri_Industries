@@ -1,12 +1,16 @@
+const mongoose = require('mongoose');
 const Testimonial = require('../models/Testimonial');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
+const { uploadImageFile, deleteImageFile } = require('../utils/uploadHelper');
+
+const parseBool = (val) => val === true || val === 'true';
 
 const getPublishedTestimonials = asyncHandler(async (req, res) => {
-  const testimonials = await Testimonial.find({ isPublished: true }).sort({
-    isFeatured: -1,
-    createdAt: -1,
-  });
+  const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 20));
+  const testimonials = await Testimonial.find({ isPublished: true })
+    .sort({ isFeatured: -1, displayOrder: 1, createdAt: -1 })
+    .limit(limit);
 
   res.status(200).json({
     success: true,
@@ -15,19 +19,21 @@ const getPublishedTestimonials = asyncHandler(async (req, res) => {
 });
 
 const submitPublicFeedback = asyncHandler(async (req, res, next) => {
-  const { name, customerType, message, rating, location } = req.body;
+  const { name, customerType, designation, company, message, rating, location } = req.body;
   if (!name?.trim() || !message?.trim()) {
     return next(new AppError('Name and feedback message are required.', 400));
   }
 
   const parsedRating =
-    rating !== undefined && rating !== null && rating !== '' ? Number(rating) : null;
-  if (parsedRating !== null && (Number.isNaN(parsedRating) || parsedRating < 1 || parsedRating > 5)) {
+    rating !== undefined && rating !== null && rating !== '' ? Number(rating) : 5;
+  if (Number.isNaN(parsedRating) || parsedRating < 1 || parsedRating > 5) {
     return next(new AppError('Rating must be between 1 and 5.', 400));
   }
 
   const testimonial = await Testimonial.create({
     name: name.trim(),
+    designation: designation ? String(designation).trim() : '',
+    company: company ? String(company).trim() : '',
     customerType: ['Retailer', 'Distributor', 'Household Customer'].includes(customerType)
       ? customerType
       : 'Household Customer',
@@ -46,41 +52,117 @@ const submitPublicFeedback = asyncHandler(async (req, res, next) => {
 });
 
 const getAllTestimonialsAdmin = asyncHandler(async (req, res) => {
-  const { status } = req.query;
+  const { status, featured, search = '', page = 1, limit = 20 } = req.query;
   const filter = {};
-  if (status === 'published') filter.isPublished = true;
-  if (status === 'pending') filter.isPublished = false;
 
-  const testimonials = await Testimonial.find(filter).sort({ createdAt: -1 });
+  if (status === 'published') filter.isPublished = true;
+  if (status === 'pending' || status === 'draft') filter.isPublished = false;
+  if (featured === 'true') filter.isFeatured = true;
+  if (featured === 'false') filter.isFeatured = false;
+
+  if (search.trim()) {
+    const regex = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    filter.$or = [
+      { name: regex },
+      { designation: regex },
+      { company: regex },
+      { message: regex },
+      { location: regex },
+    ];
+  }
+
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 20));
+  const skip = (pageNum - 1) * limitNum;
+
+  const [testimonials, total, publishedCount, featuredCount, totalAll] = await Promise.all([
+    Testimonial.find(filter)
+      .sort({ isFeatured: -1, displayOrder: 1, createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum),
+    Testimonial.countDocuments(filter),
+    Testimonial.countDocuments({ isPublished: true }),
+    Testimonial.countDocuments({ isFeatured: true }),
+    Testimonial.countDocuments(),
+  ]);
+
   res.status(200).json({
     success: true,
     testimonials,
+    stats: {
+      total: totalAll,
+      published: publishedCount,
+      draft: totalAll - publishedCount,
+      featured: featuredCount,
+    },
+    pagination: {
+      total,
+      page: pageNum,
+      pages: Math.max(1, Math.ceil(total / limitNum)),
+      limit: limitNum,
+    },
   });
 });
 
+const getTestimonialByIdAdmin = asyncHandler(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError('Invalid testimonial ID.', 400));
+  }
+  const testimonial = await Testimonial.findById(req.params.id);
+  if (!testimonial) {
+    return next(new AppError('Testimonial not found.', 404));
+  }
+  res.status(200).json({ success: true, testimonial });
+});
+
 const createTestimonialAdmin = asyncHandler(async (req, res, next) => {
-  const { name, customerType, message, rating, location, image, isPublished, isFeatured } =
-    req.body;
+  const {
+    name,
+    designation,
+    company,
+    customerType,
+    message,
+    rating,
+    location,
+    image,
+    isPublished,
+    isFeatured,
+    displayOrder,
+  } = req.body;
 
   if (!name?.trim() || !message?.trim()) {
     return next(new AppError('Name and testimonial message are required.', 400));
   }
 
   const parsedRating =
-    rating !== undefined && rating !== null && rating !== '' ? Number(rating) : null;
-  if (parsedRating !== null && (Number.isNaN(parsedRating) || parsedRating < 1 || parsedRating > 5)) {
+    rating !== undefined && rating !== null && rating !== '' ? Number(rating) : 5;
+  if (Number.isNaN(parsedRating) || parsedRating < 1 || parsedRating > 5) {
     return next(new AppError('Rating must be between 1 and 5.', 400));
+  }
+
+  let imageUrl = image ? String(image).trim() : '';
+  let imagePublicId = '';
+  if (req.file) {
+    const uploaded = await uploadImageFile(req.file, 'shri-industries/testimonials');
+    imageUrl = uploaded.url;
+    imagePublicId = uploaded.publicId || '';
   }
 
   const testimonial = await Testimonial.create({
     name: name.trim(),
-    customerType: customerType || 'Household Customer',
+    designation: designation ? String(designation).trim() : '',
+    company: company ? String(company).trim() : '',
+    customerType: ['Retailer', 'Distributor', 'Household Customer'].includes(customerType)
+      ? customerType
+      : 'Household Customer',
     message: message.trim(),
     rating: parsedRating,
     location: location ? String(location).trim() : '',
-    image: image ? String(image).trim() : '',
-    isPublished: Boolean(isPublished),
-    isFeatured: Boolean(isFeatured),
+    image: imageUrl,
+    imagePublicId,
+    isPublished: parseBool(isPublished),
+    isFeatured: parseBool(isFeatured),
+    displayOrder: Number.isFinite(Number(displayOrder)) ? Number(displayOrder) : 0,
   });
 
   res.status(201).json({
@@ -91,6 +173,10 @@ const createTestimonialAdmin = asyncHandler(async (req, res, next) => {
 });
 
 const updateTestimonialAdmin = asyncHandler(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError('Invalid testimonial ID.', 400));
+  }
+
   const testimonial = await Testimonial.findById(req.params.id);
   if (!testimonial) {
     return next(new AppError('Testimonial not found.', 404));
@@ -98,6 +184,8 @@ const updateTestimonialAdmin = asyncHandler(async (req, res, next) => {
 
   const allowedFields = [
     'name',
+    'designation',
+    'company',
     'customerType',
     'message',
     'rating',
@@ -105,17 +193,34 @@ const updateTestimonialAdmin = asyncHandler(async (req, res, next) => {
     'image',
     'isPublished',
     'isFeatured',
+    'displayOrder',
   ];
 
   for (const field of allowedFields) {
     if (req.body[field] !== undefined) {
       if (field === 'rating') {
-        const val = req.body.rating;
-        testimonial.rating = val === '' || val === null ? null : Number(val);
+        const val = Number(req.body.rating);
+        if (Number.isNaN(val) || val < 1 || val > 5) {
+          return next(new AppError('Rating must be between 1 and 5.', 400));
+        }
+        testimonial.rating = val;
+      } else if (field === 'isPublished' || field === 'isFeatured') {
+        testimonial[field] = parseBool(req.body[field]);
+      } else if (field === 'displayOrder') {
+        testimonial.displayOrder = Number(req.body.displayOrder) || 0;
       } else {
         testimonial[field] = req.body[field];
       }
     }
+  }
+
+  if (req.file) {
+    if (testimonial.imagePublicId) {
+      await deleteImageFile(testimonial.imagePublicId);
+    }
+    const uploaded = await uploadImageFile(req.file, 'shri-industries/testimonials');
+    testimonial.image = uploaded.url;
+    testimonial.imagePublicId = uploaded.publicId || '';
   }
 
   await testimonial.save();
@@ -127,12 +232,62 @@ const updateTestimonialAdmin = asyncHandler(async (req, res, next) => {
   });
 });
 
-const deleteTestimonialAdmin = asyncHandler(async (req, res, next) => {
+const toggleTestimonialStatusAdmin = asyncHandler(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError('Invalid testimonial ID.', 400));
+  }
   const testimonial = await Testimonial.findById(req.params.id);
   if (!testimonial) {
     return next(new AppError('Testimonial not found.', 404));
   }
 
+  testimonial.isPublished =
+    typeof req.body.isPublished === 'boolean'
+      ? req.body.isPublished
+      : !testimonial.isPublished;
+  await testimonial.save();
+
+  res.status(200).json({
+    success: true,
+    message: `Testimonial ${testimonial.isPublished ? 'published' : 'unpublished'} successfully.`,
+    testimonial,
+  });
+});
+
+const toggleTestimonialFeaturedAdmin = asyncHandler(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError('Invalid testimonial ID.', 400));
+  }
+  const testimonial = await Testimonial.findById(req.params.id);
+  if (!testimonial) {
+    return next(new AppError('Testimonial not found.', 404));
+  }
+
+  testimonial.isFeatured =
+    typeof req.body.isFeatured === 'boolean'
+      ? req.body.isFeatured
+      : !testimonial.isFeatured;
+  await testimonial.save();
+
+  res.status(200).json({
+    success: true,
+    message: `Testimonial ${testimonial.isFeatured ? 'featured' : 'unfeatured'} successfully.`,
+    testimonial,
+  });
+});
+
+const deleteTestimonialAdmin = asyncHandler(async (req, res, next) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError('Invalid testimonial ID.', 400));
+  }
+  const testimonial = await Testimonial.findById(req.params.id);
+  if (!testimonial) {
+    return next(new AppError('Testimonial not found.', 404));
+  }
+
+  if (testimonial.imagePublicId) {
+    await deleteImageFile(testimonial.imagePublicId);
+  }
   await testimonial.deleteOne();
 
   res.status(200).json({
@@ -145,7 +300,10 @@ module.exports = {
   getPublishedTestimonials,
   submitPublicFeedback,
   getAllTestimonialsAdmin,
+  getTestimonialByIdAdmin,
   createTestimonialAdmin,
   updateTestimonialAdmin,
+  toggleTestimonialStatusAdmin,
+  toggleTestimonialFeaturedAdmin,
   deleteTestimonialAdmin,
 };

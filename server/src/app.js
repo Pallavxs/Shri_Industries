@@ -18,6 +18,7 @@ const contentRoutes = require('./routes/content.routes');
 const newsletterRoutes = require('./routes/newsletter.routes');
 const testimonialRoutes = require('./routes/testimonial.routes');
 const faqRoutes = require('./routes/faq.routes');
+const userRoutes = require('./routes/user.routes');
 
 const app = express();
 
@@ -79,6 +80,7 @@ app.use('/api/v1/content', contentRoutes);
 app.use('/api/v1/newsletter', newsletterRoutes);
 app.use('/api/v1/testimonials', testimonialRoutes);
 app.use('/api/v1/faqs', faqRoutes);
+app.use('/api/v1/users', userRoutes);
 
 // Production SPA fallback when serving unified build
 const clientDistPath = path.join(__dirname, '../../client/dist');

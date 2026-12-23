@@ -14,6 +14,8 @@ import Contact from '../pages/Contact';
 import Distributor from '../pages/Distributor';
 import { productService } from '../services/productService';
 import { enquiryService } from '../services/enquiryService';
+import { testimonialService } from '../services/testimonialService';
+import { faqService } from '../services/faqService';
 
 function createStore() {
   return configureStore({
@@ -48,10 +50,10 @@ describe('Public Pages & Form Integration Tests', () => {
     vi.spyOn(productService, 'getCategories').mockResolvedValueOnce({
       data: { categories: [] },
     });
-    vi.spyOn(enquiryService, 'getTestimonials').mockResolvedValueOnce({
+    vi.spyOn(testimonialService, 'getPublicTestimonials').mockResolvedValueOnce({
       data: { testimonials: [] },
     });
-    vi.spyOn(enquiryService, 'getFaqs').mockResolvedValueOnce({
+    vi.spyOn(faqService, 'getPublicFaqs').mockResolvedValueOnce({
       data: { faqs: [] },
     });
     vi.spyOn(productService, 'getProducts').mockResolvedValueOnce({

@@ -13,7 +13,8 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { productService } from '../services/productService';
-import { enquiryService } from '../services/enquiryService';
+import { testimonialService } from '../services/testimonialService';
+import { faqService } from '../services/faqService';
 import HeroSection from '../components/common/HeroSection';
 import SectionHeading from '../components/common/SectionHeading';
 import CategoryCard from '../components/common/CategoryCard';
@@ -68,6 +69,10 @@ export default function Home() {
   const [faqs, setFaqs] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [productError, setProductError] = useState('');
+  const [loadingTestimonials, setLoadingTestimonials] = useState(true);
+  const [testimonialsError, setTestimonialsError] = useState('');
+  const [loadingFaqs, setLoadingFaqs] = useState(true);
+  const [faqsError, setFaqsError] = useState('');
   const [carouselIdx, setCarouselIdx] = useState(0);
 
   const hero = content?.hero || {};
@@ -85,13 +90,17 @@ export default function Home() {
 
   const loadHomeData = useCallback(async () => {
     setLoadingProducts(true);
+    setLoadingTestimonials(true);
+    setLoadingFaqs(true);
     setProductError('');
+    setTestimonialsError('');
+    setFaqsError('');
     try {
       const [prodRes, catRes, testRes, faqRes] = await Promise.allSettled([
         productService.getProducts({ limit: Math.max(8, featuredLimit), sort: 'featured' }),
         productService.getCategories({ onlyActive: 'true' }),
-        enquiryService.getTestimonials(),
-        enquiryService.getFaqs(),
+        testimonialService.getPublicTestimonials(),
+        faqService.getPublicFaqs(),
       ]);
 
       if (prodRes.status === 'fulfilled') {
@@ -112,13 +121,21 @@ export default function Home() {
 
       if (testRes.status === 'fulfilled') {
         setTestimonials(testRes.value.data.testimonials || []);
+      } else {
+        setTestimonialsError(
+          testRes.reason?.response?.data?.message || 'Unable to load testimonials right now.'
+        );
       }
 
       if (faqRes.status === 'fulfilled') {
         setFaqs(faqRes.value.data.faqs || []);
+      } else {
+        setFaqsError(faqRes.reason?.response?.data?.message || 'Unable to load FAQs right now.');
       }
     } finally {
       setLoadingProducts(false);
+      setLoadingTestimonials(false);
+      setLoadingFaqs(false);
     }
   }, [featuredLimit]);
 
@@ -392,7 +409,14 @@ export default function Home() {
       )}
 
       {/* 8. Customer Testimonials (Published only) */}
-      {isVisible('testimonials') && <TestimonialsSection testimonials={testimonials} />}
+      {isVisible('testimonials') && (
+        <TestimonialsSection
+          testimonials={testimonials}
+          loading={loadingTestimonials}
+          error={testimonialsError}
+          onRetry={loadHomeData}
+        />
+      )}
 
       {/* 9. Distributor CTA */}
       {isVisible('distributorCta') && (
@@ -408,7 +432,14 @@ export default function Home() {
       )}
 
       {/* 10. FAQ (Published only) */}
-      {isVisible('faq') && <FaqSection faqs={faqs} />}
+      {isVisible('faq') && (
+        <FaqSection
+          faqs={faqs}
+          loading={loadingFaqs}
+          error={faqsError}
+          onRetry={loadHomeData}
+        />
+      )}
 
       {/* 11. Newsletter Subscription */}
       {isVisible('newsletter') && <NewsletterSection />}
