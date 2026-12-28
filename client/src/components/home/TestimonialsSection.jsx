@@ -164,7 +164,7 @@ export default function TestimonialsSection({
 
   if (loading) {
     return (
-      <section className="border-t border-orange-200/60 bg-white py-12">
+      <section className="border-t border-slate-200/80 bg-white py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Customer Feedback"
@@ -184,7 +184,7 @@ export default function TestimonialsSection({
 
   if (error) {
     return (
-      <section className="border-t border-orange-200/60 bg-white py-12">
+      <section className="border-t border-slate-200/80 bg-white py-12">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <ErrorState message={error} onRetry={onRetry} />
         </div>
@@ -194,7 +194,7 @@ export default function TestimonialsSection({
 
   if (!hasRealTestimonials) {
     return (
-      <section className="border-t border-orange-200/60 bg-white py-12">
+      <section className="border-t border-slate-200/80 bg-white py-12">
         <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Customer Feedback"
@@ -232,7 +232,7 @@ export default function TestimonialsSection({
   });
 
   return (
-    <section className="border-t border-orange-200/60 bg-white py-14">
+    <section className="border-t border-slate-200/80 bg-white py-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <SectionHeading
@@ -256,7 +256,7 @@ export default function TestimonialsSection({
                   type="button"
                   onClick={handlePrev}
                   aria-label="Previous testimonial"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#082C59] transition-colors hover:border-[#D71920] hover:text-[#D71920]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#103765] transition-colors hover:border-[#087FC1] hover:text-[#087FC1]"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -264,7 +264,7 @@ export default function TestimonialsSection({
                   type="button"
                   onClick={handleNext}
                   aria-label="Next testimonial"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#082C59] transition-colors hover:border-[#D71920] hover:text-[#D71920]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#103765] transition-colors hover:border-[#087FC1] hover:text-[#087FC1]"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
@@ -280,11 +280,11 @@ export default function TestimonialsSection({
               className="card-surface flex flex-col justify-between p-6"
             >
               <div>
-                <Quote className="h-7 w-7 text-[#FF7900]/70" />
+                <Quote className="h-7 w-7 text-[#087FC1]/50" />
                 {item.rating > 0 && (
                   <div className="mt-3 flex gap-1">
                     {Array.from({ length: Math.min(5, item.rating) }).map((_, s) => (
-                      <Star key={s} className="h-4 w-4 fill-[#FFCC00] text-[#FFCC00]" />
+                      <Star key={s} className="h-4 w-4 fill-[#FBBF24] text-[#FBBF24]" />
                     ))}
                   </div>
                 )}

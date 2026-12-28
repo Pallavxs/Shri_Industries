@@ -57,7 +57,7 @@ export default function StatsSection({ statistics = [] }) {
     Array.isArray(statistics) && statistics.length > 0 ? statistics : qualitativeTrustItems;
 
   return (
-    <section className="bg-[#082C59] py-8 text-white">
+    <section className="bg-[#103765] py-8 text-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {items.map((stat, idx) => (
@@ -65,7 +65,7 @@ export default function StatsSection({ statistics = [] }) {
               key={`${stat.label}-${idx}`}
               className="rounded-2xl border border-white/15 bg-white/5 px-4 py-5 text-center"
             >
-              <p className="font-heading text-2xl font-extrabold text-[#FFCC00] sm:text-3xl">
+              <p className="font-heading text-2xl font-extrabold text-[#16B9D1] sm:text-3xl">
                 <AnimatedStatValue value={stat.value} />
               </p>
               <p className="mt-1.5 text-xs font-semibold uppercase tracking-wider text-slate-200 sm:text-sm">

@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Factory,
   ShieldCheck,
   Truck,
   FlaskConical,
@@ -15,7 +14,9 @@ import {
 import { productService } from '../services/productService';
 import { testimonialService } from '../services/testimonialService';
 import { faqService } from '../services/faqService';
+import { getAssetUrl } from '../services/api';
 import HeroSection from '../components/common/HeroSection';
+import ProductMockup from '../components/common/ProductMockup';
 import SectionHeading from '../components/common/SectionHeading';
 import CategoryCard from '../components/common/CategoryCard';
 import ProductCard from '../components/products/ProductCard';
@@ -26,6 +27,7 @@ import CTASection from '../components/common/CTASection';
 import NewsletterSection from '../components/common/NewsletterSection';
 import TestimonialsSection from '../components/home/TestimonialsSection';
 import StatsSection from '../components/home/StatsSection';
+import ManufacturingSection from '../components/home/ManufacturingSection';
 import FaqSection from '../components/home/FaqSection';
 import usePageTitle from '../hooks/usePageTitle';
 
@@ -85,8 +87,17 @@ export default function Home() {
   const featuredLimit = Math.min(12, Math.max(4, content?.homepageConfig?.featuredProductLimit || 4));
 
   const showcaseProduct =
-    products.find((p) => p.name?.toLowerCase().includes('limelight')) || products[0] || null;
-  const showcaseImage = showcaseProduct?.images?.[0]?.url || '/images/limelight-pouch.jpg';
+    products.find((p) => p.name?.toLowerCase().includes('limelight')) ||
+    products.find((p) => p.isFeatured && p.images?.length > 0) ||
+    products.find((p) => p.images?.length > 0) ||
+    products[0] ||
+    null;
+  const isShowcaseLimeLight = showcaseProduct?.name?.toLowerCase().includes('limelight');
+  const showcaseUploaded = showcaseProduct?.images?.[0]?.url
+    ? getAssetUrl(showcaseProduct.images[0].url)
+    : '';
+  const showcaseImage =
+    showcaseUploaded || (isShowcaseLimeLight ? '/images/limelight-pouch.jpg' : '');
 
   const loadHomeData = useCallback(async () => {
     setLoadingProducts(true);
@@ -162,12 +173,12 @@ export default function Home() {
     <div>
       {/* 1. Hero Section */}
       <HeroSection
-        badge={hero.badgeText || 'Trusted Cleaning Solutions'}
-        headlinePrefix={hero.headline ? hero.headline : 'Powering Cleaner Homes'}
-        headlineAccent={hero.headline ? '' : 'With Trusted Quality'}
+        badge={hero.badgeText || 'Leading Detergent Manufacturer in India'}
+        headlinePrefix={hero.headline ? hero.headline : 'Trusted Detergent Solutions for a'}
+        headlineAccent={hero.headline ? '' : 'Cleaner, Healthier Life'}
         subtext={
           hero.subtext ||
-          'Shri Industries is a detergent and cleaning products manufacturing company focused on consistent formulation quality, dependable supply, and everyday household and commercial hygiene.'
+          'High-performance, consistent, and affordable detergent solutions crafted for households, retailers, and institutional buyers.'
         }
         imageUrl={hero.imageUrl || '/images/limelight-pouch.jpg'}
         primaryLabel="Explore Products"
@@ -176,18 +187,25 @@ export default function Home() {
         secondaryTo="/become-a-distributor"
       />
 
-      {/* 2. Trust Statistics */}
-      {isVisible('trustStats') && <StatsSection statistics={statistics} />}
+      {/* 2. Trust Statistics (shown when CMS stats are configured) */}
+      {isVisible('trustStats') && statistics.length > 0 && (
+        <StatsSection statistics={statistics} />
+      )}
 
       {/* 3. Product Categories Showcase */}
       {isVisible('categories') && categories.length > 0 && (
         <section id="categories" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <SectionHeading
-            eyebrow="Product Categories"
-            title="Explore Our Cleaning Solutions"
-            subtitle="Select a category to browse formulations tailored to household and commercial needs."
-            centered
-          />
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <SectionHeading
+              eyebrow="Product Categories"
+              title="Explore Our Cleaning Solutions"
+              subtitle="Select a category to browse formulations tailored to household and commercial needs."
+            />
+            <Link to="/products" className="btn-blue shrink-0 py-2.5 text-xs">
+              All Categories
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {categories.map((cat, idx) => (
               <CategoryCard key={cat._id} category={cat} index={idx} />
@@ -212,7 +230,7 @@ export default function Home() {
                   type="button"
                   onClick={handlePrevProducts}
                   aria-label="Previous products"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#082C59] transition-colors hover:border-[#D71920] hover:text-[#D71920]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#103765] transition-colors hover:border-[#087FC1] hover:text-[#087FC1]"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -220,7 +238,7 @@ export default function Home() {
                   type="button"
                   onClick={handleNextProducts}
                   aria-label="Next products"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#082C59] transition-colors hover:border-[#D71920] hover:text-[#D71920]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#103765] transition-colors hover:border-[#087FC1] hover:text-[#087FC1]"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
@@ -254,23 +272,31 @@ export default function Home() {
       </section>
 
       {/* 5. Featured Product Showcase */}
-      {showcaseProduct && (
+      {isVisible('showcase') && showcaseProduct && (
         <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="card-surface grid items-center gap-8 overflow-hidden p-6 sm:p-10 lg:grid-cols-2">
-            <div className="flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFF9F2] to-orange-50/70 p-6 sm:p-8">
-              <img
-                src={showcaseImage}
-                alt={showcaseProduct.name}
-                loading="lazy"
-                className="max-h-80 w-full object-contain drop-shadow-lg"
-              />
+          <div className="card-surface grid items-center gap-8 overflow-hidden p-6 sm:p-10 lg:grid-cols-12">
+            <div className="flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#F4F8FC] to-[#E6F4FC] p-6 sm:p-8 lg:col-span-5">
+              {showcaseImage ? (
+                <img
+                  src={showcaseImage}
+                  alt={showcaseProduct.name}
+                  loading="lazy"
+                  className="max-h-80 w-full object-contain drop-shadow-[0_18px_28px_rgba(16,55,101,0.18)]"
+                />
+              ) : (
+                <ProductMockup
+                  name={showcaseProduct.name}
+                  category={showcaseProduct.category?.name}
+                  className="h-72 w-full"
+                />
+              )}
             </div>
 
-            <div className="space-y-4">
-              <span className="inline-block rounded-full bg-orange-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#F04416]">
+            <div className="space-y-4 lg:col-span-7">
+              <span className="inline-block rounded-full bg-[#E6F4FC] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#087FC1]">
                 Featured Product Showcase
               </span>
-              <h2 className="font-heading text-3xl font-extrabold text-[#082C59]">
+              <h2 className="font-heading text-3xl font-extrabold text-[#103765]">
                 {showcaseProduct.name}
               </h2>
               <p className="text-sm leading-relaxed text-[#64748B] sm:text-base">
@@ -278,10 +304,10 @@ export default function Home() {
               </p>
 
               {showcaseProduct.features?.length > 0 && (
-                <ul className="space-y-2 pt-1">
+                <ul className="grid gap-2 pt-1 sm:grid-cols-2">
                   {showcaseProduct.features.slice(0, 4).map((feat, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-sm text-[#17243A]">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#72C832]" />
+                    <li key={idx} className="flex items-start gap-2.5 text-sm text-[#172B3A]">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#43B76A]" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -296,7 +322,7 @@ export default function Home() {
                   {showcaseProduct.sizes.map((size) => (
                     <span
                       key={size}
-                      className="rounded-lg border border-slate-200 bg-[#FFF9F2] px-2.5 py-1 text-xs font-bold text-[#082C59]"
+                      className="rounded-lg border border-slate-200 bg-[#F4F8FC] px-2.5 py-1 text-xs font-bold text-[#103765]"
                     >
                       {size}
                     </span>
@@ -310,7 +336,7 @@ export default function Home() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link to={`/contact?product=${showcaseProduct._id}`} className="btn-outline">
-                  Send an Enquiry
+                  Send Enquiry
                 </Link>
               </div>
             </div>
@@ -320,12 +346,12 @@ export default function Home() {
 
       {/* 6. Why Choose Shri Industries? */}
       {isVisible('whyChoose') && (
-        <section className="border-y border-orange-200/60 bg-white py-14">
+        <section className="border-y border-slate-200/80 bg-white py-14">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeading
-              eyebrow="Our Commitment"
-              title="Why Choose Shri Industries?"
-              subtitle="Consistent formulation quality, dependable supply, and everyday cleaning value."
+              eyebrow="Why Choose Us"
+              title="A Trusted Manufacturing Partner"
+              subtitle="Consistent formulation quality, reliable supply, and household & commercial cleaning solutions."
               centered
             />
             <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -334,12 +360,12 @@ export default function Home() {
                 return (
                   <div
                     key={item._id || item.title}
-                    className="group rounded-2xl border border-slate-200/80 bg-[#FFF9F2] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#FF7900]/50 hover:shadow-card"
+                    className="group rounded-2xl border border-slate-200/80 bg-[#F4F8FC] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#087FC1]/40 hover:bg-white hover:shadow-card"
                   >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D71920] text-white transition-transform duration-300 group-hover:scale-105">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#087FC1] text-white transition-transform duration-300 group-hover:scale-105">
                       <Icon className="h-6 w-6" />
                     </div>
-                    <h3 className="mt-4 font-heading text-lg font-extrabold text-[#082C59]">
+                    <h3 className="mt-4 font-heading text-lg font-extrabold text-[#103765]">
                       {item.title}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
@@ -354,59 +380,7 @@ export default function Home() {
       )}
 
       {/* 7. Manufacturing Excellence */}
-      {isVisible('manufacturing') && (
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#0755A0] to-[#082C59] text-white shadow-elevated">
-            <div className="grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-2">
-              <div className="space-y-5">
-                <span className="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#FFCC00]">
-                  Manufacturing &amp; Quality
-                </span>
-                <h2 className="font-heading text-3xl font-extrabold sm:text-4xl">
-                  Manufacturing Excellence
-                </h2>
-                <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
-                  {company.manufacturingCapabilities ||
-                    'Our manufacturing facility follows structured blending, quality control, product development, and dispatch processes.'}
-                </p>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {[
-                    { icon: Factory, label: 'Manufacturing Process' },
-                    { icon: ShieldCheck, label: 'Quality Control' },
-                    { icon: FlaskConical, label: 'Product Development' },
-                    { icon: Truck, label: 'Supply & Distribution' },
-                  ].map(({ icon: Icon, label }) => (
-                    <div
-                      key={label}
-                      className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-xs font-bold"
-                    >
-                      <Icon className="h-4 w-4 shrink-0 text-[#72C832]" />
-                      <span>{label}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Link to="/about" className="btn-gradient">
-                    Learn More
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </div>
-
-              <div className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-2">
-                <img
-                  src="/images/manufacturing-facility.jpg"
-                  alt="Shri Industries Manufacturing Facility"
-                  loading="lazy"
-                  className="h-72 w-full rounded-xl object-cover sm:h-80"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+      {isVisible('manufacturing') && <ManufacturingSection company={company} />}
 
       {/* 8. Customer Testimonials (Published only) */}
       {isVisible('testimonials') && (

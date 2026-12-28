@@ -36,12 +36,12 @@ export default function NewsletterSection() {
   };
 
   return (
-    <section className="border-t border-orange-200/60 bg-white py-14">
+    <section className="border-t border-slate-200/80 bg-white py-14">
       <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-        <span className="text-xs font-extrabold uppercase tracking-widest text-[#D71920]">
+        <span className="inline-block rounded-full bg-[#E6F4FC] px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#087FC1]">
           Newsletter
         </span>
-        <h2 className="mt-2 font-heading text-2xl font-extrabold text-[#082C59] sm:text-3xl">
+        <h2 className="mt-2 font-heading text-2xl font-extrabold text-[#103765] sm:text-3xl">
           Stay Updated With Shri Industries
         </h2>
         <p className="mt-2 text-sm text-[#64748B]">

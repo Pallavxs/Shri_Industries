@@ -17,9 +17,9 @@ export default function Footer() {
   ].filter((item) => item.href);
 
   return (
-    <footer className="relative overflow-hidden bg-gradient-to-b from-[#0755A0] to-[#082C59] text-slate-200">
-      {/* Subtle Orange-Yellow Top Accent Strip */}
-      <div className="h-1.5 w-full bg-gradient-to-r from-[#D71920] via-[#FF7900] to-[#FFCC00]" />
+    <footer className="relative overflow-hidden bg-[#103765] text-slate-200">
+      {/* Subtle Royal Blue & Cyan Top Accent Strip */}
+      <div className="h-1 w-full bg-gradient-to-r from-[#087FC1] via-[#16B9D1] to-[#43B76A]" />
 
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         {/* Top Brand & Social Row */}
@@ -53,7 +53,7 @@ export default function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Company */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#FFCC00]">Company</h3>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#16B9D1]">Company</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <Link to="/about" className="transition-colors hover:text-[#FFCC00]">
@@ -80,7 +80,7 @@ export default function Footer() {
 
           {/* Products */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#FFCC00]">Products</h3>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#16B9D1]">Products</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <Link to="/products" className="transition-colors hover:text-[#FFCC00]">
@@ -102,7 +102,7 @@ export default function Footer() {
 
           {/* Customer Support */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#FFCC00]">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#16B9D1]">
               Customer Support
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -131,7 +131,7 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#FFCC00]">Contact</h3>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#16B9D1]">Contact</h3>
             <ul className="mt-4 space-y-3 text-sm">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FFCC00]" />

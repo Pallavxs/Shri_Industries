@@ -55,8 +55,8 @@ export default function Navbar() {
               className={({ isActive }) =>
                 `border-b-2 px-3.5 py-2 text-sm font-semibold transition-colors ${
                   isActive
-                    ? 'border-[#D71920] text-[#D71920]'
-                    : 'border-transparent text-[#17243A] hover:text-[#F04416]'
+                    ? 'border-[#087FC1] text-[#087FC1]'
+                    : 'border-transparent text-[#103765] hover:text-[#087FC1]'
                 }`
               }
             >
@@ -92,7 +92,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Search products"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-[#17243A] transition-colors hover:border-[#D71920] hover:text-[#D71920]"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-[#103765] transition-colors hover:border-[#087FC1] hover:text-[#087FC1]"
             >
               <Search className="h-4 w-4" />
             </button>
@@ -102,7 +102,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#FFF9EF] px-3.5 py-2 text-sm font-semibold text-[#17243A] hover:border-[#F04416]"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#F4F8FC] px-3.5 py-2 text-sm font-semibold text-[#103765] hover:border-[#087FC1]"
               >
                 <UserAvatar user={user} size="xs" />
                 <span className="max-w-[120px] truncate">{user.name}</span>
@@ -149,12 +149,12 @@ export default function Navbar() {
             </div>
           ) : (
             <>
-              <Link to="/login" className="btn-outline px-5 py-2">
-                <User className="h-4 w-4" />
+              <Link to="/login" className="btn-outline px-4 py-2 text-xs">
+                <User className="h-3.5 w-3.5" />
                 Login
               </Link>
-              <Link to="/register" className="btn-primary px-5 py-2">
-                Register
+              <Link to="/contact" className="btn-primary px-4 py-2 text-xs">
+                Get a Quote
               </Link>
             </>
           )}

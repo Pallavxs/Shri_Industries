@@ -19,6 +19,7 @@ import {
 import { productService } from '../services/productService';
 import { getAssetUrl } from '../services/api';
 import ProductGrid from '../components/products/ProductGrid';
+import ProductMockup from '../components/common/ProductMockup';
 import CTASection from '../components/common/CTASection';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import usePageTitle from '../hooks/usePageTitle';
@@ -97,15 +98,16 @@ export default function ProductDetails() {
     );
   }
 
-  const isLimeLight =
-    product.name?.toLowerCase().includes('limelight') ||
-    product.category?.slug?.includes('powder');
-  const fallbackImg = isLimeLight ? '/images/limelight-pouch.jpg' : '/images/fresh-towels.jpg';
+  const isLimeLight = product.name?.toLowerCase().includes('limelight');
+  const uploadedImages =
+    product.images?.length > 0 ? product.images.map((img) => getAssetUrl(img.url)) : [];
   const images =
-    product.images?.length > 0
-      ? product.images.map((img) => getAssetUrl(img.url))
-      : [fallbackImg];
-  const activeImage = images[activeImageIdx] || fallbackImg;
+    uploadedImages.length > 0
+      ? uploadedImages
+      : isLimeLight
+      ? ['/images/limelight-pouch.jpg']
+      : [];
+  const activeImage = images[activeImageIdx] || '';
 
   return (
     <div className="pb-16">
@@ -159,21 +161,31 @@ export default function ProductDetails() {
               </div>
             )}
 
-            <div className="card-surface relative flex-1 overflow-hidden p-6">
-              <img
-                src={activeImage}
-                alt={product.name}
-                onClick={() => setZoomOpen(true)}
-                className="mx-auto h-[360px] w-full cursor-zoom-in object-contain sm:h-[420px]"
-              />
-              <button
-                type="button"
-                onClick={() => setZoomOpen(true)}
-                aria-label="Zoom product image"
-                className="absolute right-4 top-4 rounded-full border border-slate-200 bg-white/95 p-2 text-[#082C59] shadow-sm hover:border-[#FF7900]"
-              >
-                <ZoomIn className="h-4 w-4" />
-              </button>
+            <div className="card-surface relative flex-1 overflow-hidden bg-[#F4F8FC] p-6">
+              {activeImage ? (
+                <>
+                  <img
+                    src={activeImage}
+                    alt={product.name}
+                    onClick={() => setZoomOpen(true)}
+                    className="mx-auto h-[360px] w-full cursor-zoom-in object-contain sm:h-[420px]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setZoomOpen(true)}
+                    aria-label="Zoom product image"
+                    className="absolute right-4 top-4 rounded-full border border-slate-200 bg-white/95 p-2 text-[#103765] shadow-sm hover:border-[#087FC1]"
+                  >
+                    <ZoomIn className="h-4 w-4" />
+                  </button>
+                </>
+              ) : (
+                <ProductMockup
+                  name={product.name}
+                  category={product.category?.name}
+                  className="h-[360px] w-full sm:h-[420px]"
+                />
+              )}
             </div>
           </div>
 
@@ -181,18 +193,18 @@ export default function ProductDetails() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               {product.category?.name && (
-                <span className="rounded-full bg-[#FFF5EC] px-3.5 py-1 text-xs font-bold text-[#F04416]">
+                <span className="rounded-full bg-[#E6F4FC] px-3.5 py-1 text-xs font-bold text-[#087FC1]">
                   {product.category.name}
                 </span>
               )}
               {product.isFeatured && (
-                <span className="rounded-full bg-[#72C832] px-3 py-1 text-xs font-bold text-white">
+                <span className="rounded-full bg-[#43B76A] px-3 py-1 text-xs font-bold text-white">
                   Featured
                 </span>
               )}
             </div>
 
-            <h1 className="mt-3 font-heading text-3xl font-extrabold text-[#082C59] sm:text-4xl">
+            <h1 className="mt-3 font-heading text-3xl font-extrabold text-[#103765] sm:text-4xl">
               {product.name}
             </h1>
             <p className="mt-3 text-base leading-relaxed text-[#64748B]">
@@ -202,8 +214,8 @@ export default function ProductDetails() {
             {/* Pack Sizes */}
             {product.sizes?.length > 0 && (
               <div className="mt-6">
-                <div className="flex items-center gap-2 text-sm font-bold text-[#082C59]">
-                  <Package className="h-4 w-4 text-[#F04416]" />
+                <div className="flex items-center gap-2 text-sm font-bold text-[#103765]">
+                  <Package className="h-4 w-4 text-[#087FC1]" />
                   Pack Size
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2.5">
@@ -214,8 +226,8 @@ export default function ProductDetails() {
                       onClick={() => setSelectedSize(size)}
                       className={`rounded-xl border px-4 py-2 text-sm font-bold transition-colors ${
                         selectedSize === size
-                          ? 'border-[#FF7900] bg-[#FF7900] text-white shadow-sm'
-                          : 'border-slate-200 bg-white text-[#17243A] hover:border-[#FF7900]'
+                          ? 'border-[#087FC1] bg-[#087FC1] text-white shadow-sm'
+                          : 'border-slate-200 bg-white text-[#172B3A] hover:border-[#087FC1]'
                       }`}
                     >
                       {size}
@@ -232,8 +244,8 @@ export default function ProductDetails() {
                   key={label}
                   className="flex flex-col items-center rounded-2xl border border-slate-200/80 bg-white p-3 text-center shadow-sm"
                 >
-                  <Icon className="h-5 w-5 text-[#72C832]" />
-                  <span className="mt-1.5 text-[11px] font-bold text-[#17243A]">{label}</span>
+                  <Icon className="h-5 w-5 text-[#43B76A]" />
+                  <span className="mt-1.5 text-[11px] font-bold text-[#172B3A]">{label}</span>
                 </div>
               ))}
             </div>

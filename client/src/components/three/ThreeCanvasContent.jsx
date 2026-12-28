@@ -32,9 +32,9 @@ export default function ThreeCanvasContent({ isVisible, showProductPlane, compac
       gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
       style={{ pointerEvents: 'none' }}
     >
-      <ambientLight intensity={0.95} color="#FFF9EF" />
-      <directionalLight position={[3, 4, 4]} intensity={1.1} color="#FFCC00" />
-      <pointLight position={[-3, 2, 2]} intensity={0.8} color="#FF7900" />
+      <ambientLight intensity={1.0} color="#F4F8FC" />
+      <directionalLight position={[3, 4, 4]} intensity={1.05} color="#FFFFFF" />
+      <pointLight position={[-3, 2, 2]} intensity={0.85} color="#16B9D1" />
 
       <FloatingBubbles paused={!isVisible} />
       {!compact && <WaterWaveScene paused={!isVisible} />}

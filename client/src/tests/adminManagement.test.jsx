@@ -2,7 +2,10 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
 
+import contentReducer from '../redux/slices/contentSlice';
 import UsersManagement from '../admin/UsersManagement';
 import TestimonialsManagement from '../admin/TestimonialsManagement';
 import FaqManagement from '../admin/FaqManagement';
@@ -12,6 +15,7 @@ import { userService } from '../services/userService';
 import { testimonialService } from '../services/testimonialService';
 import { faqService } from '../services/faqService';
 import { newsletterService } from '../services/newsletterService';
+import { enquiryService } from '../services/enquiryService';
 
 describe('Admin Management Pages Integration', () => {
   beforeEach(() => {
@@ -146,12 +150,41 @@ describe('Admin Management Pages Integration', () => {
     vi.spyOn(newsletterService, 'getStats').mockResolvedValue({
       data: { stats: { total: 1, subscribed: 1, unsubscribed: 0, newThisMonth: 1 } },
     });
+    const toggleContentSpy = vi.spyOn(enquiryService, 'updateSiteContent').mockResolvedValue({
+      data: {
+        content: {
+          homepageConfig: { sectionVisibility: { newsletter: false } },
+        },
+      },
+    });
+
+    const store = configureStore({
+      reducer: { content: contentReducer },
+      preloadedState: {
+        content: {
+          data: { homepageConfig: { sectionVisibility: { newsletter: true } } },
+          loading: false,
+          error: null,
+        },
+      },
+    });
 
     const user = userEvent.setup();
-    render(<NewsletterManagement />);
+    render(
+      <Provider store={store}>
+        <NewsletterManagement />
+      </Provider>
+    );
 
     await waitFor(() => {
       expect(screen.getAllByText('buyer@example.com').length).toBeGreaterThanOrEqual(1);
+    });
+
+    await user.click(screen.getByRole('button', { name: /disable newsletter/i }));
+    await waitFor(() => {
+      expect(toggleContentSpy).toHaveBeenCalledWith({
+        homepageConfig: { sectionVisibility: { newsletter: false } },
+      });
     });
 
     await user.type(screen.getByPlaceholderText(/search by email/i), 'buyer');

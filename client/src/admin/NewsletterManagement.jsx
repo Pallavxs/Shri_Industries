@@ -1,12 +1,19 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
-import { Download, Search, Mail, Trash2, CheckCircle2, Ban, Users } from 'lucide-react';
+import { Download, Search, Mail, Trash2, CheckCircle2, Ban, Users, Eye, EyeOff } from 'lucide-react';
 import { newsletterService } from '../services/newsletterService';
+import { enquiryService } from '../services/enquiryService';
+import { setSiteContent } from '../redux/slices/contentSlice';
 import { TableSkeleton } from '../components/common/LoadingSkeleton';
 import EmptyState from '../components/common/EmptyState';
 import ErrorState from '../components/common/ErrorState';
 
 export default function NewsletterManagement() {
+  const dispatch = useDispatch();
+  const siteContent = useSelector((state) => state.content.data);
+  const newsletterEnabled = siteContent?.homepageConfig?.sectionVisibility?.newsletter !== false;
+
   const [subscribers, setSubscribers] = useState([]);
   const [stats, setStats] = useState({
     total: 0,
@@ -21,6 +28,7 @@ export default function NewsletterManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [exporting, setExporting] = useState(false);
+  const [togglingFeature, setTogglingFeature] = useState(false);
 
   const loadSubscribers = useCallback(async () => {
     setLoading(true);
@@ -103,24 +111,85 @@ export default function NewsletterManagement() {
     }
   };
 
+  const handleToggleNewsletterFeature = async () => {
+    setTogglingFeature(true);
+    try {
+      const nextState = !newsletterEnabled;
+      const { data } = await enquiryService.updateSiteContent({
+        homepageConfig: {
+          ...(siteContent?.homepageConfig || {}),
+          sectionVisibility: {
+            ...(siteContent?.homepageConfig?.sectionVisibility || {}),
+            newsletter: nextState,
+          },
+        },
+      });
+      dispatch(setSiteContent(data.content));
+      toast.success(
+        nextState
+          ? 'Public newsletter section enabled.'
+          : 'Public newsletter section disabled.'
+      );
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update newsletter visibility.');
+    } finally {
+      setTogglingFeature(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#103765]">Newsletter Subscribers</h2>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-2xl font-extrabold text-[#103765]">Newsletter Subscribers</h2>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                newsletterEnabled
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'bg-amber-50 text-amber-700'
+              }`}
+            >
+              {newsletterEnabled ? 'Public Section Enabled' : 'Public Section Disabled'}
+            </span>
+          </div>
           <p className="text-sm text-[#64748B]">
-            Manage newsletter subscribers, filter by status, and export CSV reports.
+            Manage newsletter subscribers, toggle public visibility, and export CSV reports.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleExport}
-          disabled={exporting || stats.total === 0}
-          className="btn-primary py-2.5"
-        >
-          <Download className="h-4 w-4" />
-          {exporting ? 'Exporting...' : 'Export CSV'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            disabled={togglingFeature}
+            onClick={handleToggleNewsletterFeature}
+            className={
+              newsletterEnabled
+                ? 'inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-800 transition-colors hover:bg-amber-100 disabled:opacity-50'
+                : 'inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800 transition-colors hover:bg-emerald-100 disabled:opacity-50'
+            }
+          >
+            {newsletterEnabled ? (
+              <>
+                <EyeOff className="h-4 w-4" />
+                {togglingFeature ? 'Updating...' : 'Disable Newsletter'}
+              </>
+            ) : (
+              <>
+                <Eye className="h-4 w-4" />
+                {togglingFeature ? 'Updating...' : 'Enable Newsletter'}
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={exporting || stats.total === 0}
+            className="btn-primary py-2.5"
+          >
+            <Download className="h-4 w-4" />
+            {exporting ? 'Exporting...' : 'Export CSV'}
+          </button>
+        </div>
       </div>
 
       {/* Stats Cards */}

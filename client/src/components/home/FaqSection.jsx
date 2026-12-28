@@ -68,8 +68,8 @@ export default function FaqSection({ faqs = [], loading = false, error = '', onR
               }}
               className={`rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
                 selectedCategory === cat
-                  ? 'bg-[#082C59] text-white'
-                  : 'border border-slate-200 bg-white text-[#64748B] hover:text-[#082C59]'
+                  ? 'bg-[#103765] text-white'
+                  : 'border border-slate-200 bg-white text-[#64748B] hover:text-[#103765]'
               }`}
             >
               {cat}
@@ -90,11 +90,11 @@ export default function FaqSection({ faqs = [], loading = false, error = '', onR
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? -1 : idx)}
                 aria-expanded={isOpen}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-heading text-sm font-bold text-[#082C59] sm:text-base"
+                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-heading text-sm font-bold text-[#103765] sm:text-base"
               >
                 <span>{item.question}</span>
                 <ChevronDown
-                  className={`h-5 w-5 shrink-0 text-[#D71920] transition-transform duration-200 ${
+                  className={`h-5 w-5 shrink-0 text-[#087FC1] transition-transform duration-200 ${
                     isOpen ? 'rotate-180' : ''
                   }`}
                 />
