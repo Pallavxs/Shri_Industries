@@ -7,6 +7,10 @@ export const enquiryService = {
 
   getSiteContent: () => api.get('/content'),
   updateSiteContent: (data) => api.patch('/content', data),
+  uploadContentImage: (formData) =>
+    api.post('/content/upload-image', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }),
 
   getDashboardStats: () => api.get('/admin/dashboard'),
   getUsers: (params = {}) => api.get('/admin/users', { params }),

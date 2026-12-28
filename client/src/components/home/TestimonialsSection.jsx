@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { ChevronLeft, ChevronRight, Quote, Star, MessageSquare, X, Send } from 'lucide-react';
+import { Quote, Star, MessageSquare, X, Send } from 'lucide-react';
 import SectionHeading from '../common/SectionHeading';
 import { testimonialService } from '../../services/testimonialService';
+import { getAssetUrl } from '../../services/api';
 import ErrorState from '../common/ErrorState';
 
 function FeedbackModal({ isOpen, onClose }) {
@@ -159,7 +160,6 @@ export default function TestimonialsSection({
   onRetry,
 }) {
   const hasRealTestimonials = Array.isArray(testimonials) && testimonials.length > 0;
-  const [startIndex, setStartIndex] = useState(0);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   if (loading) {
@@ -206,10 +206,10 @@ export default function TestimonialsSection({
             <button
               type="button"
               onClick={() => setFeedbackOpen(true)}
-              className="btn-outline inline-flex items-center gap-2"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#103765] to-[#087FC1] px-5 text-sm font-bold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:from-[#13427A] hover:to-[#0A8FD6] hover:shadow-elevated active:translate-y-0 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#087FC1] focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
             >
-              <MessageSquare className="h-4 w-4" />
-              Share Your Feedback
+              <MessageSquare className="h-4 w-4 text-white" />
+              <span>Share Your Feedback</span>
             </button>
           </div>
         </div>
@@ -217,19 +217,6 @@ export default function TestimonialsSection({
       </section>
     );
   }
-
-  const handlePrev = () => {
-    setStartIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-  };
-
-  const handleNext = () => {
-    setStartIndex((prev) => (prev + 1) % testimonials.length);
-  };
-
-  const visibleCount = Math.min(3, testimonials.length);
-  const visibleItems = Array.from({ length: visibleCount }, (_, offset) => {
-    return testimonials[(startIndex + offset) % testimonials.length];
-  });
 
   return (
     <section className="border-t border-slate-200/80 bg-white py-14">
@@ -241,40 +228,20 @@ export default function TestimonialsSection({
             subtitle="Verified feedback from our customers and distribution partners."
           />
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center">
             <button
               type="button"
               onClick={() => setFeedbackOpen(true)}
-              className="btn-outline mr-1 px-4 py-2 text-xs"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#103765] to-[#087FC1] px-5 text-xs font-bold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:from-[#13427A] hover:to-[#0A8FD6] hover:shadow-elevated active:translate-y-0 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#087FC1] focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 sm:text-sm"
             >
-              <MessageSquare className="h-3.5 w-3.5" />
-              Share Your Feedback
+              <MessageSquare className="h-4 w-4 text-white" />
+              <span>Share Your Feedback</span>
             </button>
-            {testimonials.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={handlePrev}
-                  aria-label="Previous testimonial"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#103765] transition-colors hover:border-[#087FC1] hover:text-[#087FC1]"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  aria-label="Next testimonial"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#103765] transition-colors hover:border-[#087FC1] hover:text-[#087FC1]"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              </>
-            )}
           </div>
         </div>
 
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {visibleItems.map((item, idx) => (
+          {testimonials.map((item, idx) => (
             <div
               key={item._id || `${item.name}-${idx}`}
               className="card-surface flex flex-col justify-between p-6"
@@ -296,12 +263,15 @@ export default function TestimonialsSection({
               <div className="mt-6 flex items-center gap-3 border-t border-slate-100 pt-4">
                 {item.image ? (
                   <img
-                    src={item.image}
+                    src={getAssetUrl(item.image)}
                     alt={item.name}
-                    className="h-10 w-10 shrink-0 rounded-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="h-10 w-10 shrink-0 rounded-full border border-slate-200 object-cover"
                   />
                 ) : (
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0755A0] text-sm font-bold text-white">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#103765] text-sm font-bold text-white">
                     {item.name?.charAt(0).toUpperCase() || 'C'}
                   </div>
                 )}

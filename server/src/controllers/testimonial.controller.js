@@ -1,20 +1,64 @@
 const mongoose = require('mongoose');
 const Testimonial = require('../models/Testimonial');
+const User = require('../models/User');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { uploadImageFile, deleteImageFile } = require('../utils/uploadHelper');
 
 const parseBool = (val) => val === true || val === 'true';
 
+const attachLiveAvatars = async (docs) => {
+  const items = docs.map((doc) =>
+    typeof doc.toObject === 'function' ? doc.toObject() : { ...doc }
+  );
+
+  // Collect names for legacy testimonials without a linked user ID
+  const unlinkedNames = items
+    .filter((item) => !item.user && !item.image && item.name)
+    .map((item) => item.name.trim());
+
+  let usersByName = [];
+  if (unlinkedNames.length > 0) {
+    const regexes = unlinkedNames.map(
+      (n) => new RegExp(`^${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`, 'i')
+    );
+    usersByName = await User.find({ name: { $in: regexes } })
+      .select('name profilePicture avatar')
+      .lean();
+  }
+
+  return items.map((obj) => {
+    const linkedAvatar = obj.user?.profilePicture?.url || obj.user?.avatar?.url || '';
+    if (linkedAvatar) {
+      obj.image = linkedAvatar;
+    } else if (!obj.image && obj.name && usersByName.length > 0) {
+      const target = obj.name.trim().toLowerCase();
+      const matched = usersByName.find((u) => {
+        const uName = (u.name || '').trim().toLowerCase();
+        return uName === target || uName.startsWith(`${target} `);
+      });
+      const matchedAvatar = matched?.profilePicture?.url || matched?.avatar?.url || '';
+      if (matchedAvatar) {
+        obj.image = matchedAvatar;
+      }
+    }
+    if (obj.user && typeof obj.user === 'object') {
+      obj.user = obj.user._id;
+    }
+    return obj;
+  });
+};
+
 const getPublishedTestimonials = asyncHandler(async (req, res) => {
   const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 20));
   const testimonials = await Testimonial.find({ isPublished: true })
+    .populate('user', 'profilePicture avatar')
     .sort({ isFeatured: -1, displayOrder: 1, createdAt: -1 })
     .limit(limit);
 
   res.status(200).json({
     success: true,
-    testimonials,
+    testimonials: await attachLiveAvatars(testimonials),
   });
 });
 
@@ -30,6 +74,8 @@ const submitPublicFeedback = asyncHandler(async (req, res, next) => {
     return next(new AppError('Rating must be between 1 and 5.', 400));
   }
 
+  const userAvatar = req.user?.profilePicture?.url || req.user?.avatar?.url || '';
+
   const testimonial = await Testimonial.create({
     name: name.trim(),
     designation: designation ? String(designation).trim() : '',
@@ -40,6 +86,8 @@ const submitPublicFeedback = asyncHandler(async (req, res, next) => {
     message: message.trim(),
     rating: parsedRating,
     location: location ? String(location).trim() : '',
+    image: userAvatar,
+    user: req.user?._id || null,
     isPublished: false,
     isFeatured: false,
   });
@@ -77,6 +125,7 @@ const getAllTestimonialsAdmin = asyncHandler(async (req, res) => {
 
   const [testimonials, total, publishedCount, featuredCount, totalAll] = await Promise.all([
     Testimonial.find(filter)
+      .populate('user', 'profilePicture avatar')
       .sort({ isFeatured: -1, displayOrder: 1, createdAt: -1 })
       .skip(skip)
       .limit(limitNum),
@@ -88,7 +137,7 @@ const getAllTestimonialsAdmin = asyncHandler(async (req, res) => {
 
   res.status(200).json({
     success: true,
-    testimonials,
+    testimonials: await attachLiveAvatars(testimonials),
     stats: {
       total: totalAll,
       published: publishedCount,

@@ -6,6 +6,7 @@ import { Save, Plus, Trash2, ExternalLink } from 'lucide-react';
 import { enquiryService } from '../services/enquiryService';
 import { setSiteContent } from '../redux/slices/contentSlice';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import AboutTabEditor from './AboutTabEditor';
 
 const tabs = [
   { id: 'homepage', label: 'Homepage' },
@@ -61,6 +62,7 @@ export default function ContentManagement() {
         testimonials: form.testimonials,
         whyChoose: form.whyChoose,
         homepageConfig: form.homepageConfig,
+        aboutPage: form.aboutPage,
       });
       dispatch(setSiteContent(data.content));
       toast.success('Website content updated successfully.');
@@ -231,140 +233,10 @@ export default function ContentManagement() {
           )}
 
           {activeTab === 'about' && (
-            <div className="space-y-4">
-              <div>
-                <label className="mb-1 block text-xs font-semibold uppercase text-[#64748B]">
-                  Company Introduction
-                </label>
-                <textarea
-                  rows={3}
-                  value={form.company?.introduction || ''}
-                  onChange={(e) => updateNested('company', 'introduction', e.target.value)}
-                  className="input-field"
-                />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold uppercase text-[#64748B]">
-                    Vision
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={form.company?.vision || ''}
-                    onChange={(e) => updateNested('company', 'vision', e.target.value)}
-                    className="input-field"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold uppercase text-[#64748B]">
-                    Mission
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={form.company?.mission || ''}
-                    onChange={(e) => updateNested('company', 'mission', e.target.value)}
-                    className="input-field"
-                  />
-                </div>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold uppercase text-[#64748B]">
-                    Manufacturing Capabilities
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={form.company?.manufacturingCapabilities || ''}
-                    onChange={(e) =>
-                      updateNested('company', 'manufacturingCapabilities', e.target.value)
-                    }
-                    className="input-field"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold uppercase text-[#64748B]">
-                    Quality Commitment
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={form.company?.qualityCommitment || ''}
-                    onChange={(e) => updateNested('company', 'qualityCommitment', e.target.value)}
-                    className="input-field"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold uppercase text-[#64748B]">
-                  Brand Journey
-                </label>
-                <textarea
-                  rows={3}
-                  value={form.company?.brandJourney || ''}
-                  onChange={(e) => updateNested('company', 'brandJourney', e.target.value)}
-                  className="input-field"
-                />
-              </div>
-
-              <div className="space-y-3 border-t border-[#E2E8F0] pt-4">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold uppercase text-[#64748B]">
-                    Company Core Values
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateNested('company', 'values', [
-                        ...(form.company?.values || []),
-                        { title: '', description: '' },
-                      ])
-                    }
-                    className="btn-outline py-1.5 px-3 text-xs"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Add Value
-                  </button>
-                </div>
-                {(form.company?.values || []).map((val, idx) => (
-                  <div key={idx} className="grid items-start gap-3 sm:grid-cols-5">
-                    <input
-                      type="text"
-                      placeholder="Value Title"
-                      value={val.title}
-                      onChange={(e) => {
-                        const updated = [...form.company.values];
-                        updated[idx].title = e.target.value;
-                        updateNested('company', 'values', updated);
-                      }}
-                      className="input-field sm:col-span-2"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Value Description"
-                      value={val.description}
-                      onChange={(e) => {
-                        const updated = [...form.company.values];
-                        updated[idx].description = e.target.value;
-                        updateNested('company', 'values', updated);
-                      }}
-                      className="input-field sm:col-span-2"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateNested(
-                          'company',
-                          'values',
-                          form.company.values.filter((_, i) => i !== idx)
-                        )
-                      }
-                      className="justify-self-start rounded-lg border border-red-200 p-2.5 text-red-600 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <AboutTabEditor
+              aboutPage={form.aboutPage || {}}
+              onChange={(nextAbout) => setForm((prev) => ({ ...prev, aboutPage: nextAbout }))}
+            />
           )}
 
           {activeTab === 'contact' && (

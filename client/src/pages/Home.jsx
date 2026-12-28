@@ -127,7 +127,7 @@ export default function Home() {
       }
 
       if (catRes.status === 'fulfilled') {
-        setCategories((catRes.value.data.categories || []).slice(0, 4));
+        setCategories(catRes.value.data.categories || []);
       }
 
       if (testRes.status === 'fulfilled') {
@@ -195,20 +195,16 @@ export default function Home() {
       {/* 3. Product Categories Showcase */}
       {isVisible('categories') && categories.length > 0 && (
         <section id="categories" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <SectionHeading
-              eyebrow="Product Categories"
-              title="Explore Our Cleaning Solutions"
-              subtitle="Select a category to browse formulations tailored to household and commercial needs."
-            />
-            <Link to="/products" className="btn-blue shrink-0 py-2.5 text-xs">
-              All Categories
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <SectionHeading
+            eyebrow="Product Categories"
+            title="Explore Our Cleaning Solutions"
+            subtitle="Select a category to browse formulations tailored to household and commercial needs."
+          />
+          <div className="mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4">
             {categories.map((cat, idx) => (
-              <CategoryCard key={cat._id} category={cat} index={idx} />
+              <div key={cat._id} className="w-64 shrink-0 snap-start sm:w-72">
+                <CategoryCard category={cat} index={idx} />
+              </div>
             ))}
           </div>
         </section>

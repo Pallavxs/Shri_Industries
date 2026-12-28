@@ -167,6 +167,159 @@ const siteContentSchema = new mongoose.Schema(
       ],
       default: [],
     },
+    aboutPage: {
+      hero: {
+        badge: { type: String, default: 'About Shri Industries' },
+        heading: { type: String, default: 'Powering Cleaner Homes With Trusted Quality.' },
+        description: {
+          type: String,
+          default:
+            'Shri Industries is a detergent and cleaning products manufacturer committed to delivering reliable quality, consistent formulation, and dependable supply for households and commercial needs.',
+        },
+        imageUrl: { type: String, default: '/images/manufacturing-facility.jpg' },
+        imagePublicId: { type: String, default: '' },
+        primaryCtaText: { type: String, default: 'Our Journey' },
+        primaryCtaUrl: { type: String, default: '#our-story' },
+        secondaryCtaText: { type: String, default: 'Manufacturing Setup' },
+        secondaryCtaUrl: { type: String, default: '#manufacturing' },
+      },
+      story: {
+        label: { type: String, default: 'Company Overview' },
+        heading: { type: String, default: 'Our Story' },
+        description: {
+          type: String,
+          default:
+            'Shri Industries began with a simple goal — to deliver effective and affordable cleaning solutions for everyday needs. Over time, we have grown into a dedicated manufacturer of detergent and cleaning products serving households, retailers, and distribution partners.',
+        },
+        imageUrl: { type: String, default: '/images/manufacturing-facility.jpg' },
+        imagePublicId: { type: String, default: '' },
+        videoUrl: { type: String, default: '' },
+      },
+      statistics: {
+        type: [
+          {
+            number: { type: String, required: true },
+            suffix: { type: String, default: '' },
+            label: { type: String, required: true },
+            description: { type: String, default: '' },
+          },
+        ],
+        default: [],
+      },
+      vision: {
+        heading: { type: String, default: 'Our Vision' },
+        description: {
+          type: String,
+          default:
+            'To be a trusted and preferred manufacturer of cleaning products, known for quality, safety, and customer satisfaction.',
+        },
+        icon: { type: String, default: 'Eye' },
+      },
+      mission: {
+        heading: { type: String, default: 'Our Mission' },
+        description: {
+          type: String,
+          default:
+            'To manufacture high-quality and reliable cleaning solutions using responsible processes, consistent formulations, and a customer-first approach.',
+        },
+        icon: { type: String, default: 'Target' },
+      },
+      manufacturing: {
+        badge: { type: String, default: 'Manufacturing' },
+        heading: { type: String, default: 'Manufacturing & Quality Commitment' },
+        description: {
+          type: String,
+          default:
+            'Our manufacturing combines modern equipment, structured quality checks, and well-defined processes to ensure reliable and consistent products.',
+        },
+        imageUrl: { type: String, default: '/images/quality-inspection.jpg' },
+        imagePublicId: { type: String, default: '' },
+        features: {
+          type: [
+            {
+              title: { type: String, required: true },
+              description: { type: String, default: '' },
+              icon: { type: String, default: 'ShieldCheck' },
+            },
+          ],
+          default: [
+            {
+              title: 'Quality Control',
+              description: 'Regular checks to maintain product consistency.',
+              icon: 'ShieldCheck',
+            },
+            {
+              title: 'Proven Formulations',
+              description: 'Carefully developed for everyday cleaning needs.',
+              icon: 'Layers',
+            },
+            {
+              title: 'Consistent Production',
+              description: 'Reliable batch-to-batch quality and performance.',
+              icon: 'FlaskConical',
+            },
+            {
+              title: 'Dependable Supply',
+              description: 'Efficient production and timely distribution support.',
+              icon: 'Truck',
+            },
+          ],
+        },
+      },
+      whyChoose: {
+        heading: { type: String, default: 'Why Choose Shri Industries?' },
+        description: {
+          type: String,
+          default: 'Consistent formulation quality, dependable supply, and everyday cleaning value.',
+        },
+        benefits: {
+          type: [
+            {
+              title: { type: String, required: true },
+              description: { type: String, default: '' },
+              icon: { type: String, default: 'ShieldCheck' },
+            },
+          ],
+          default: [
+            {
+              title: 'Formulation Quality',
+              description: 'Effective cleaning for everyday use.',
+              icon: 'FlaskConical',
+            },
+            {
+              title: 'Consistent Batch Quality',
+              description: 'Reliable performance every time.',
+              icon: 'ShieldCheck',
+            },
+            {
+              title: 'Reliable Distribution',
+              description: 'Strong and growing supply network.',
+              icon: 'Truck',
+            },
+            {
+              title: 'Household & Commercial',
+              description: 'Solutions for both home and business needs.',
+              icon: 'Building2',
+            },
+          ],
+        },
+      },
+      distributorCta: {
+        badge: { type: String, default: 'Distributor Program' },
+        heading: { type: String, default: 'Grow Your Business With Shri Industries' },
+        description: {
+          type: String,
+          default:
+            'Partner with us for a reliable supply of detergent and cleaning products, competitive opportunities, and dedicated support.',
+        },
+        imageUrl: { type: String, default: '/images/fresh-towels.jpg' },
+        imagePublicId: { type: String, default: '' },
+        primaryText: { type: String, default: 'Become a Distributor' },
+        primaryUrl: { type: String, default: '/become-a-distributor' },
+        secondaryText: { type: String, default: 'Contact Our Team' },
+        secondaryUrl: { type: String, default: '/contact' },
+      },
+    },
   },
   { timestamps: true }
 );

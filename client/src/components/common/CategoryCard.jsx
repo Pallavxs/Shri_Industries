@@ -5,7 +5,6 @@ import { getAssetUrl } from '../../services/api';
 
 export default function CategoryCard({
   category,
-  productCount,
   onSelect,
   active = false,
   compact = false,
@@ -17,13 +16,6 @@ export default function CategoryCard({
     : isDetergentPowder
     ? '/images/limelight-pouch.jpg'
     : '/images/fresh-towels.jpg';
-
-  const countToShow =
-    typeof productCount === 'number'
-      ? productCount
-      : typeof category.productCount === 'number'
-      ? category.productCount
-      : null;
 
   const content = (
     <div
@@ -45,16 +37,9 @@ export default function CategoryCard({
           />
         </div>
         <div className="min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="line-clamp-1 font-heading text-base font-extrabold text-[#103765]">
-              {category.name}
-            </h3>
-            {countToShow !== null && (
-              <span className="shrink-0 rounded-full bg-[#E6F4FC] px-2.5 py-0.5 text-[11px] font-bold text-[#087FC1]">
-                {countToShow}
-              </span>
-            )}
-          </div>
+          <h3 className="line-clamp-1 font-heading text-base font-extrabold text-[#103765]">
+            {category.name}
+          </h3>
           <p className="mt-1 line-clamp-2 text-xs text-[#64748B]">
             {category.description || 'Quality cleaning formulations for everyday needs.'}
           </p>

@@ -2,6 +2,7 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const testimonialController = require('../controllers/testimonial.controller');
 const protect = require('../middleware/auth.middleware');
+const { optionalAuth } = require('../middleware/auth.middleware');
 const requireAdmin = require('../middleware/admin.middleware');
 const upload = require('../middleware/upload.middleware');
 
@@ -16,7 +17,7 @@ const feedbackLimiter = rateLimit({
 });
 
 router.get('/', testimonialController.getPublishedTestimonials);
-router.post('/submit', feedbackLimiter, testimonialController.submitPublicFeedback);
+router.post('/submit', optionalAuth, feedbackLimiter, testimonialController.submitPublicFeedback);
 
 // Admin routes
 router.get('/admin', protect, requireAdmin, testimonialController.getAllTestimonialsAdmin);

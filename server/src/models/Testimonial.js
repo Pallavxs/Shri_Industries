@@ -48,6 +48,11 @@ const testimonialSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
     imagePublicId: {
       type: String,
       trim: true,
