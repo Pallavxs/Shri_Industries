@@ -114,11 +114,11 @@ export default function ProductDetails() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
         <nav className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-[#64748B]">
-          <Link to="/" className="hover:text-[#D71920]">
+          <Link to="/" className="hover:text-[#087FC1]">
             Home
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
-          <Link to="/products" className="hover:text-[#D71920]">
+          <Link to="/products" className="hover:text-[#087FC1]">
             Products
           </Link>
           {product.category?.name && (
@@ -126,14 +126,14 @@ export default function ProductDetails() {
               <ChevronRight className="h-3.5 w-3.5" />
               <Link
                 to={`/products?category=${product.category.slug}`}
-                className="hover:text-[#D71920]"
+                className="hover:text-[#087FC1]"
               >
                 {product.category.name}
               </Link>
             </>
           )}
           <ChevronRight className="h-3.5 w-3.5" />
-          <span className="truncate font-bold text-[#082C59]">{product.name}</span>
+          <span className="truncate font-bold text-[#103765]">{product.name}</span>
         </nav>
 
         {/* Top 2-Column Gallery & Product Info */}
@@ -147,8 +147,8 @@ export default function ProductDetails() {
                     key={`${imgUrl}-${idx}`}
                     type="button"
                     onClick={() => setActiveImageIdx(idx)}
-                    className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-white p-1.5 ${
-                      idx === activeImageIdx ? 'border-[#FF7900]' : 'border-slate-200'
+                    className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-white p-1.5 transition-colors ${
+                      idx === activeImageIdx ? 'border-[#087FC1]' : 'border-slate-200 hover:border-[#087FC1]/40'
                     }`}
                   >
                     <img
@@ -268,12 +268,12 @@ export default function ProductDetails() {
 
             {/* Direct Trade Contact Info */}
             <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 text-xs text-[#64748B]">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#082C59]">
-                <Phone className="h-3.5 w-3.5 text-[#F04416]" />
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#103765]">
+                <Phone className="h-3.5 w-3.5 text-[#087FC1]" />
                 {contactInfo.phone || '+91 98765 43210'}
               </span>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#082C59]">
-                <Mail className="h-3.5 w-3.5 text-[#0755A0]" />
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#103765]">
+                <Mail className="h-3.5 w-3.5 text-[#087FC1]" />
                 {contactInfo.email || 'info@shriindustries.com'}
               </span>
             </div>
@@ -282,7 +282,7 @@ export default function ProductDetails() {
 
         {/* Tabbed Details / Specifications / How to Use */}
         <div className="card-surface mt-12 overflow-hidden">
-          <div className="flex overflow-x-auto border-b border-slate-200 bg-[#FFF9EF] px-4 pt-3">
+          <div className="flex overflow-x-auto border-b border-slate-200 bg-[#F5F8FC] px-4 pt-3">
             {[
               { id: 'details', label: 'Product Details' },
               { id: 'specs', label: 'Specifications' },
@@ -294,8 +294,8 @@ export default function ProductDetails() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`shrink-0 rounded-t-xl px-5 py-3 text-sm font-bold transition-colors ${
                   activeTab === tab.id
-                    ? 'bg-[#FF7900] text-white'
-                    : 'text-[#17243A] hover:text-[#D71920]'
+                    ? 'bg-[#103765] text-white'
+                    : 'text-[#172B3A] hover:text-[#087FC1]'
                 }`}
               >
                 {tab.label}
@@ -307,7 +307,7 @@ export default function ProductDetails() {
             {activeTab === 'details' && (
               <div className="grid items-center gap-8 lg:grid-cols-3">
                 <div className="space-y-4 lg:col-span-2">
-                  <h2 className="font-heading text-xl font-extrabold text-[#082C59]">
+                  <h2 className="font-heading text-xl font-extrabold text-[#103765]">
                     About This Product
                   </h2>
                   <p className="whitespace-pre-line text-sm leading-relaxed text-[#64748B] sm:text-base">
@@ -318,16 +318,16 @@ export default function ProductDetails() {
                       {product.features.map((feature, idx) => (
                         <li
                           key={idx}
-                          className="flex items-start gap-2.5 text-sm font-medium text-[#17243A]"
+                          className="flex items-start gap-2.5 text-sm font-medium text-[#172B3A]"
                         >
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#72C832]" />
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#43B76A]" />
                           <span>{feature}</span>
                         </li>
                       ))}
                     </ul>
                   )}
                 </div>
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#FFF9EF] p-3">
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#F5F8FC] p-3">
                   <img
                     src="/images/fresh-towels.jpg"
                     alt="Freshly laundered towels"
@@ -340,7 +340,7 @@ export default function ProductDetails() {
 
             {activeTab === 'specs' && (
               <div>
-                <h2 className="font-heading text-xl font-extrabold text-[#082C59]">
+                <h2 className="font-heading text-xl font-extrabold text-[#103765]">
                   Product Specifications
                 </h2>
                 {product.specifications?.length > 0 ? (
@@ -365,7 +365,7 @@ export default function ProductDetails() {
 
             {activeTab === 'usage' && (
               <div>
-                <h2 className="font-heading text-xl font-extrabold text-[#082C59]">
+                <h2 className="font-heading text-xl font-extrabold text-[#103765]">
                   Usage Instructions
                 </h2>
                 <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#64748B] sm:text-base">
@@ -380,7 +380,7 @@ export default function ProductDetails() {
         {/* Related Products */}
         {relatedProducts.length > 0 && (
           <section className="mt-14">
-            <h2 className="mb-6 font-heading text-2xl font-extrabold text-[#082C59]">
+            <h2 className="mb-6 font-heading text-2xl font-extrabold text-[#103765]">
               Related Products
             </h2>
             <ProductGrid products={relatedProducts} columns={4} />

@@ -8,12 +8,10 @@ import {
   LayoutGrid,
   List,
   X,
-  ArrowRight,
 } from 'lucide-react';
 import { productService } from '../services/productService';
 import ProductGrid from '../components/products/ProductGrid';
 import ProductFilters from '../components/products/ProductFilters';
-import PageBanner from '../components/common/PageBanner';
 import usePageTitle from '../hooks/usePageTitle';
 
 export default function Products() {
@@ -67,7 +65,7 @@ export default function Products() {
   usePageTitle(
     activeCategoryObj ? activeCategoryObj.name : 'Explore Our Cleaning Solutions',
     activeCategoryObj?.description ||
-      'Find the right cleaning products for your household and business needs.'
+      'Explore high-quality detergent powders, washing cakes, liquid detergents, and home cleaning solutions manufactured by Shri Industries.'
   );
 
   const selectCategory = (slug) => {
@@ -123,24 +121,83 @@ export default function Products() {
   };
 
   return (
-    <div className="pb-20">
-      {/* Compact Interior Catalogue Banner */}
-      <PageBanner
-        breadcrumbs={
-          activeCategoryObj
-            ? [{ label: 'Products', to: '/products' }, { label: activeCategoryObj.name }]
-            : [{ label: 'Products' }]
-        }
-        badge="Shri Industries Catalogue"
-        title={activeCategoryObj ? activeCategoryObj.name : 'Explore Our Cleaning Solutions'}
-        subtitle={
-          activeCategoryObj?.description ||
-          'Find the right cleaning products for your household and business needs.'
-        }
-      />
+    <div className="min-h-screen bg-[#F5F8FC] pb-20 text-[#172B3A]">
+      {/* A. Refined Catalogue Introduction */}
+      <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-br from-[#F5F8FC] via-[#EAF4FB] to-[#D7ECFA] pt-8 pb-14 sm:pt-10 sm:pb-16">
+        {/* Translucent Soap Bubbles on Right */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute -right-8 top-4 h-36 w-36 rounded-full border border-white/70 bg-gradient-to-br from-white/55 via-[#16B9D1]/15 to-[#087FC1]/10 shadow-inner backdrop-blur-[1px] sm:right-12 sm:h-44 sm:w-44" />
+          <div className="absolute right-24 top-28 hidden h-16 w-16 rounded-full border border-white/75 bg-gradient-to-br from-white/65 to-[#16B9D1]/20 sm:block md:right-52" />
+          <div className="absolute right-6 bottom-10 h-12 w-12 rounded-full border border-white/70 bg-gradient-to-br from-white/60 to-[#087FC1]/15 sm:right-28" />
+          <div className="absolute right-40 top-6 hidden h-8 w-8 rounded-full border border-white/80 bg-white/50 lg:block" />
+        </div>
 
-      {/* Search + Horizontal Category Navigation */}
-      <div className="border-b border-orange-200/60 bg-white">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-3.5 flex flex-wrap items-center gap-1.5 text-xs font-medium text-[#64748B]"
+            >
+              <Link to="/" className="transition-colors hover:text-[#087FC1]">
+                Home
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+              {activeCategoryObj ? (
+                <>
+                  <Link to="/products" className="transition-colors hover:text-[#087FC1]">
+                    Products
+                  </Link>
+                  <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                  <span className="font-bold text-[#103765]">{activeCategoryObj.name}</span>
+                </>
+              ) : (
+                <span className="font-bold text-[#103765]">Products</span>
+              )}
+            </nav>
+
+            <span className="inline-block rounded-lg bg-white/85 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#087FC1] shadow-xs ring-1 ring-[#087FC1]/15">
+              SHRI INDUSTRIES CATALOGUE
+            </span>
+            <h1 className="mt-3.5 font-heading text-3xl font-extrabold tracking-tight text-[#103765] sm:text-4xl lg:text-[2.65rem] lg:leading-[1.15]">
+              {activeCategoryObj ? (
+                activeCategoryObj.name
+              ) : (
+                <>
+                  Explore Our <span className="text-[#087FC1]">Cleaning Solutions</span>
+                </>
+              )}
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#475569] sm:text-base">
+              {activeCategoryObj?.description ||
+                'Browse household, commercial, and bulk detergent formulations engineered for consistent cleaning power and dependable everyday value.'}
+            </p>
+          </div>
+        </div>
+
+        {/* Subtle Layered Wave Accent */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 leading-none" aria-hidden="true">
+          <svg
+            viewBox="0 0 1440 56"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-8 w-full sm:h-11"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M0 24C280 56 560 56 840 30C1080 8 1280 10 1440 34V56H0V24Z"
+              fill="#16B9D1"
+              fillOpacity="0.14"
+            />
+            <path
+              d="M0 36C320 12 640 16 960 38C1180 52 1340 46 1440 34V56H0V36Z"
+              fill="#FFFFFF"
+            />
+          </svg>
+        </div>
+      </section>
+
+      {/* B. Search + Dynamic Category Navigation */}
+      <div className="border-b border-slate-200/80 bg-white">
         <div className="mx-auto max-w-7xl space-y-4 px-4 py-4 sm:px-6 lg:px-8">
           <div className="relative max-w-xl">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
@@ -149,19 +206,19 @@ export default function Products() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search detergent, fabric care, liquid cleaners..."
-              className="input-field rounded-full pl-11"
+              className="w-full rounded-xl border border-slate-200 bg-[#F5F8FC] py-2.5 pl-11 pr-4 text-sm text-[#172B3A] placeholder:text-[#64748B] transition-colors focus:border-[#087FC1] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087FC1]/15"
             />
           </div>
 
           {categories.length > 0 && (
-            <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
               <button
                 type="button"
                 onClick={() => selectCategory('')}
-                className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-colors ${
+                className={`shrink-0 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
                   category === ''
-                    ? 'bg-[#D71920] text-white shadow-sm'
-                    : 'bg-[#FFF9F2] text-[#17243A] hover:bg-orange-100'
+                    ? 'bg-[#103765] text-white shadow-sm'
+                    : 'bg-[#F5F8FC] text-[#172B3A] hover:bg-[#E6F4FC] hover:text-[#087FC1]'
                 }`}
               >
                 All Products
@@ -171,10 +228,10 @@ export default function Products() {
                   key={cat._id}
                   type="button"
                   onClick={() => selectCategory(cat.slug)}
-                  className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-colors ${
+                  className={`shrink-0 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
                     category === cat.slug
-                      ? 'bg-[#D71920] text-white shadow-sm'
-                      : 'bg-[#FFF9F2] text-[#17243A] hover:bg-orange-100'
+                      ? 'bg-[#103765] text-white shadow-sm'
+                      : 'bg-[#F5F8FC] text-[#172B3A] hover:bg-[#E6F4FC] hover:text-[#087FC1]'
                   }`}
                 >
                   {cat.name}
@@ -185,7 +242,7 @@ export default function Products() {
         </div>
       </div>
 
-      {/* Two-Part Catalogue Layout */}
+      {/* C & D. Two-Part Catalogue Layout */}
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-4">
           <ProductFilters
@@ -208,13 +265,13 @@ export default function Products() {
             {/* Main Area Header */}
             <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
               <div>
-                <h2 className="font-heading text-xl font-extrabold text-[#082C59]">
+                <h2 className="font-heading text-xl font-extrabold text-[#103765]">
                   {activeCategoryObj ? activeCategoryObj.name : 'All Cleaning Products'}
                 </h2>
                 <p className="text-xs text-[#64748B]">
                   Showing{' '}
-                  <span className="font-bold text-[#17243A]">{displayedProducts.length}</span> of{' '}
-                  <span className="font-bold text-[#17243A]">{pagination.total}</span> products
+                  <span className="font-bold text-[#172B3A]">{displayedProducts.length}</span> of{' '}
+                  <span className="font-bold text-[#172B3A]">{pagination.total}</span> products
                 </p>
               </div>
 
@@ -222,9 +279,9 @@ export default function Products() {
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-[#FFF9F2] px-3.5 py-2 text-xs font-bold text-[#082C59] lg:hidden"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-[#F5F8FC] px-3.5 py-2 text-xs font-bold text-[#103765] transition-colors hover:border-[#087FC1] lg:hidden"
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-[#D71920]" />
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-[#087FC1]" />
                   Filters
                 </button>
 
@@ -235,7 +292,7 @@ export default function Products() {
                     setPage(1);
                   }}
                   aria-label="Sort products"
-                  className="input-field w-auto py-2 text-xs font-semibold"
+                  className="rounded-xl border border-slate-200 bg-[#F5F8FC] px-3 py-2 text-xs font-semibold text-[#172B3A] focus:border-[#087FC1] focus:bg-white focus:outline-none"
                 >
                   <option value="featured">Sort: Featured</option>
                   <option value="newest">Sort: Newest</option>
@@ -243,13 +300,13 @@ export default function Products() {
                   <option value="name_desc">Name: Z to A</option>
                 </select>
 
-                <div className="hidden items-center rounded-xl border border-slate-200 p-0.5 sm:inline-flex">
+                <div className="hidden items-center rounded-xl border border-slate-200 bg-[#F5F8FC] p-0.5 sm:inline-flex">
                   <button
                     type="button"
                     onClick={() => setView('grid')}
                     aria-label="Grid view"
-                    className={`rounded-lg p-1.5 ${
-                      view === 'grid' ? 'bg-[#D71920] text-white' : 'text-[#64748B]'
+                    className={`rounded-lg p-1.5 transition-colors ${
+                      view === 'grid' ? 'bg-[#103765] text-white' : 'text-[#64748B] hover:text-[#103765]'
                     }`}
                   >
                     <LayoutGrid className="h-4 w-4" />
@@ -258,8 +315,8 @@ export default function Products() {
                     type="button"
                     onClick={() => setView('list')}
                     aria-label="List view"
-                    className={`rounded-lg p-1.5 ${
-                      view === 'list' ? 'bg-[#D71920] text-white' : 'text-[#64748B]'
+                    className={`rounded-lg p-1.5 transition-colors ${
+                      view === 'list' ? 'bg-[#103765] text-white' : 'text-[#64748B] hover:text-[#103765]'
                     }`}
                   >
                     <List className="h-4 w-4" />
@@ -272,25 +329,49 @@ export default function Products() {
             {(category || selectedSize || featuredOnly || debouncedSearch) && (
               <div className="mb-5 flex flex-wrap items-center gap-2">
                 {category && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#0755A0]">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#E6F4FC] px-3 py-1 text-xs font-bold text-[#087FC1]">
                     Category: {activeCategoryObj?.name || category}
-                    <button type="button" onClick={() => selectCategory('')}>
+                    <button
+                      type="button"
+                      onClick={() => selectCategory('')}
+                      aria-label="Clear category filter"
+                    >
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </span>
                 )}
                 {selectedSize && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF5EC] px-3 py-1 text-xs font-bold text-[#F04416]">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#ECFEFF] px-3 py-1 text-xs font-bold text-[#0E7490]">
                     Size: {selectedSize}
-                    <button type="button" onClick={() => setSelectedSize('')}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSize('')}
+                      aria-label="Clear size filter"
+                    >
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </span>
                 )}
                 {featuredOnly && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F2FCEB] px-3 py-1 text-xs font-bold text-[#72C832]">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#DCFCE7] px-3 py-1 text-xs font-bold text-[#15803D]">
                     Featured Only
-                    <button type="button" onClick={() => setFeaturedOnly(false)}>
+                    <button
+                      type="button"
+                      onClick={() => setFeaturedOnly(false)}
+                      aria-label="Clear featured filter"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </span>
+                )}
+                {debouncedSearch && (
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-200/70 px-3 py-1 text-xs font-bold text-[#103765]">
+                    Search: {debouncedSearch}
+                    <button
+                      type="button"
+                      onClick={() => setSearch('')}
+                      aria-label="Clear search filter"
+                    >
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </span>
@@ -309,36 +390,6 @@ export default function Products() {
               view={view}
             />
 
-            {/* Balanced helper card when catalogue has few items */}
-            {!loading && !error && displayedProducts.length > 0 && displayedProducts.length <= 3 && (
-              <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-orange-200/70 bg-white p-6 sm:flex-row sm:items-center">
-                <div>
-                  <h3 className="font-heading text-base font-extrabold text-[#082C59]">
-                    Looking for bulk packs or custom trade enquiries?
-                  </h3>
-                  <p className="mt-1 text-xs text-[#64748B]">
-                    Explore all categories or connect with our team for wholesale and institutional
-                    requirements.
-                  </p>
-                </div>
-                <div className="flex shrink-0 gap-2.5">
-                  {category && (
-                    <button
-                      type="button"
-                      onClick={() => selectCategory('')}
-                      className="btn-outline py-2 text-xs"
-                    >
-                      View All Categories
-                    </button>
-                  )}
-                  <Link to="/contact" className="btn-primary py-2 text-xs">
-                    Contact Trade Desk
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-            )}
-
             {/* Pagination */}
             {pagination.pages > 1 && (
               <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-6 sm:flex-row">
@@ -350,7 +401,7 @@ export default function Products() {
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => p - 1)}
-                    className="btn-outline px-3 py-2 text-xs disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#103765] transition-colors hover:border-[#087FC1] disabled:opacity-50"
                   >
                     <ChevronLeft className="h-4 w-4" />
                     Previous
@@ -360,10 +411,10 @@ export default function Products() {
                       key={p}
                       type="button"
                       onClick={() => setPage(p)}
-                      className={`h-9 w-9 rounded-full text-xs font-bold transition-colors ${
+                      className={`h-9 w-9 rounded-xl text-xs font-bold transition-colors ${
                         p === page
-                          ? 'bg-[#D71920] text-white'
-                          : 'border border-slate-200 bg-white text-[#17243A] hover:bg-[#FFF9F2]'
+                          ? 'bg-[#103765] text-white shadow-sm'
+                          : 'border border-slate-200 bg-white text-[#172B3A] hover:border-[#087FC1] hover:text-[#087FC1]'
                       }`}
                     >
                       {p}
@@ -373,7 +424,7 @@ export default function Products() {
                     type="button"
                     disabled={page >= pagination.pages}
                     onClick={() => setPage((p) => p + 1)}
-                    className="btn-outline px-3 py-2 text-xs disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#103765] transition-colors hover:border-[#087FC1] disabled:opacity-50"
                   >
                     Next
                     <ChevronRight className="h-4 w-4" />
