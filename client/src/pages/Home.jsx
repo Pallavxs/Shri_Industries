@@ -401,7 +401,10 @@ export default function Home() {
         />
       )}
 
-      {/* 10. FAQ (Published only) */}
+      {/* 10. Newsletter Subscription */}
+      {isVisible('newsletter') && <NewsletterSection />}
+
+      {/* 11. FAQ (Published only — at the bottom before Footer) */}
       {isVisible('faq') && (
         <FaqSection
           faqs={faqs}
@@ -410,9 +413,6 @@ export default function Home() {
           onRetry={loadHomeData}
         />
       )}
-
-      {/* 11. Newsletter Subscription */}
-      {isVisible('newsletter') && <NewsletterSection />}
     </div>
   );
 }
