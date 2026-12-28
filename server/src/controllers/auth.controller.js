@@ -4,32 +4,7 @@ const PasswordReset = require('../models/PasswordReset');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { signToken, getCookieOptions } = require('../utils/jwt');
-
-const sanitizeUser = (user) => {
-  const pic = user.profilePicture?.url ? user.profilePicture : user.avatar || { url: '', publicId: '' };
-  return {
-    id: user._id,
-    name: user.name,
-    email: user.email,
-    phone: user.phone,
-    role: user.role,
-    isActive: user.isActive,
-    profilePicture: pic,
-    avatar: pic,
-    businessName: user.businessName || '',
-  businessAddress: user.businessAddress || '',
-  notificationPreferences: user.notificationPreferences || {
-    enquiryUpdates: true,
-    productAnnouncements: false,
-    newsletter: false,
-    businessUpdates: false,
-  },
-  deactivationRequested: Boolean(user.deactivationRequested),
-  deactivationRequestedAt: user.deactivationRequestedAt || null,
-  createdAt: user.createdAt,
-  updatedAt: user.updatedAt,
-  };
-};
+const { toAuthUserDTO } = require('../utils/userDto');
 
 const register = asyncHandler(async (req, res, next) => {
   const { name, email, phone, password } = req.body;
@@ -54,7 +29,7 @@ const register = asyncHandler(async (req, res, next) => {
   res.status(201).json({
     success: true,
     message: 'Registration successful.',
-    user: sanitizeUser(user),
+    user: toAuthUserDTO(user),
   });
 });
 
@@ -76,7 +51,7 @@ const login = asyncHandler(async (req, res, next) => {
   res.status(200).json({
     success: true,
     message: 'Login successful.',
-    user: sanitizeUser(user),
+    user: toAuthUserDTO(user),
   });
 });
 
@@ -98,25 +73,27 @@ const logout = asyncHandler(async (req, res) => {
 const getMe = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
-    user: sanitizeUser(req.user),
+    user: toAuthUserDTO(req.user),
   });
 });
 
 const updateProfile = asyncHandler(async (req, res, next) => {
-  const { name, phone } = req.body;
+  const { name, phone, businessName, businessAddress } = req.body;
   const user = await User.findById(req.user._id);
   if (!user) {
     return next(new AppError('User not found.', 404));
   }
 
-  if (name) user.name = name.trim();
-  if (phone) user.phone = phone.trim();
+  if (name !== undefined) user.name = String(name).trim();
+  if (phone !== undefined) user.phone = String(phone).trim();
+  if (businessName !== undefined) user.businessName = String(businessName).trim();
+  if (businessAddress !== undefined) user.businessAddress = String(businessAddress).trim();
   await user.save();
 
   res.status(200).json({
     success: true,
     message: 'Profile updated successfully.',
-    user: sanitizeUser(user),
+    user: toAuthUserDTO(user),
   });
 });
 

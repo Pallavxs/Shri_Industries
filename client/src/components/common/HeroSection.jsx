@@ -1,46 +1,35 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ShieldCheck, Layers, Truck, Award } from 'lucide-react';
-import ThreeDBackground from '../three/ThreeDBackground';
+import { getAssetUrl } from '../../services/api';
 
 export default function HeroSection({
-  badge = 'Leading Detergent Manufacturer in India',
-  headlinePrefix = 'Trusted Detergent Solutions for a',
-  headlineAccent = 'Cleaner, Healthier Life',
-  subtext = 'High-performance, consistent, and affordable detergent solutions crafted for households, retailers, and institutional buyers.',
+  headlinePrefix = 'Powerful Cleaning.',
+  headlineAccent = 'Trusted Quality.',
+  subtext = 'Delivering innovative cleaning solutions for a cleaner, brighter tomorrow.',
   imageUrl = '/images/limelight-pouch.jpg',
   primaryLabel = 'Explore Products',
   primaryTo = '/products',
   secondaryLabel = 'Become a Distributor',
   secondaryTo = '/become-a-distributor',
-  showThreeD = true,
   trustItems,
   children,
 }) {
   const defaultTrustItems = trustItems || [
-    { icon: Award, value: 'Quality', label: 'Batch-Tested Formula' },
-    { icon: Layers, value: 'Multi-Category', label: 'Household & Trade Range' },
-    { icon: Truck, value: 'Reliable', label: 'Distribution Network' },
-    { icon: ShieldCheck, value: 'Trusted', label: 'Manufacturing Standards' },
+    { icon: Award, value: 'Quality Tested', label: 'Batch-tested formula' },
+    { icon: Layers, value: 'Multi-Category', label: 'Household & trade SKUs' },
+    { icon: Truck, value: 'Reliable Supply', label: 'Dependable distribution' },
+    { icon: ShieldCheck, value: 'Trusted Brand', label: 'Consistent manufacturing' },
   ];
 
+  const resolvedImg = imageUrl ? getAssetUrl(imageUrl) : '/images/limelight-pouch.jpg';
+
   return (
-    <section className="relative overflow-hidden bg-studio-hero text-[#172B3A]">
-      {showThreeD && <ThreeDBackground showProductPlane={false} />}
-
-      {/* Soft Studio Glows */}
-      <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#16B9D1]/15 blur-3xl" />
-      <div className="pointer-events-none absolute right-0 top-0 h-96 w-96 rounded-full bg-[#087FC1]/15 blur-3xl" />
-
-      <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:pb-20 lg:pt-16">
-        {/* Left Editorial Column */}
+    <section className="bg-gradient-to-b from-white via-[#F5F8FC] to-[#EAF3FB] text-[#172B3A]">
+      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-12">
+        {/* Left Column — Headline, Description & CTAs */}
         <div className="lg:col-span-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#087FC1]/20 bg-white/95 px-4 py-1.5 text-xs font-bold text-[#087FC1] shadow-sm">
-            <span className="h-2 w-2 rounded-full bg-[#43B76A]" />
-            {badge}
-          </span>
-
-          <h1 className="mt-5 font-heading text-4xl font-extrabold leading-[1.12] tracking-tight text-[#103765] sm:text-5xl lg:text-[3.25rem]">
+          <h1 className="max-w-xl font-heading text-3xl font-extrabold leading-[1.14] tracking-tight text-[#103765] sm:text-4xl lg:text-[2.85rem]">
             {headlinePrefix}
             {headlineAccent ? (
               <>
@@ -50,34 +39,40 @@ export default function HeroSection({
             ) : null}
           </h1>
 
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-[#475569] sm:text-lg">
+          <p className="mt-3.5 max-w-lg text-base leading-relaxed text-[#475569]">
             {subtext}
           </p>
 
           {(primaryLabel || secondaryLabel) && (
-            <div className="mt-7 flex flex-wrap gap-3.5">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {primaryLabel && primaryTo && (
-                <Link to={primaryTo} className="btn-primary px-7 py-3.5 text-sm">
+                <Link
+                  to={primaryTo}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#103765] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#087FC1] sm:w-auto"
+                >
                   {primaryLabel}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               )}
               {secondaryLabel && secondaryTo && (
-                <Link to={secondaryTo} className="btn-outline px-7 py-3.5 text-sm">
+                <Link
+                  to={secondaryTo}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-6 py-2.5 text-sm font-bold text-[#103765] transition-colors hover:border-[#087FC1] hover:bg-[#F5F8FC] hover:text-[#087FC1] sm:w-auto"
+                >
                   {secondaryLabel}
                 </Link>
               )}
             </div>
           )}
 
-          {/* Compact Trust Indicators Strip */}
-          <div className="mt-9 grid grid-cols-2 gap-4 border-t border-slate-200/90 pt-6 sm:grid-cols-4">
+          {/* Trust Indicators */}
+          <div className="mt-7 grid grid-cols-2 gap-4 border-t border-slate-200/80 pt-5 sm:grid-cols-4">
             {defaultTrustItems.map(({ icon: Icon, value, label }) => (
-              <div key={label} className="flex items-start gap-2.5">
+              <div key={value} className="flex items-start gap-2">
                 <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#087FC1]" />
                 <div>
-                  <p className="font-heading text-sm font-extrabold text-[#103765]">{value}</p>
-                  <p className="text-[11px] font-medium text-[#64748B]">{label}</p>
+                  <p className="font-heading text-xs font-extrabold text-[#103765]">{value}</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-[#64748B]">{label}</p>
                 </div>
               </div>
             ))}
@@ -86,28 +81,20 @@ export default function HeroSection({
           {children}
         </div>
 
-        {/* Right 3D Circular Studio Platform */}
-        <div className="relative flex items-center justify-center lg:col-span-6">
-          <div className="relative flex w-full max-w-md flex-col items-center justify-center py-4">
-            {/* Water Splash & Studio Aura */}
-            <div className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-[#087FC1]/20 via-[#16B9D1]/20 to-white/60 blur-2xl" />
-            <div className="pointer-events-none absolute -left-2 top-12 h-14 w-14 rounded-full border border-white/80 bg-white/40 shadow-sm backdrop-blur-sm" />
-            <div className="pointer-events-none absolute right-2 top-8 h-9 w-9 rounded-full border border-white/80 bg-[#16B9D1]/20 backdrop-blur-sm" />
-            <div className="pointer-events-none absolute bottom-14 left-6 h-7 w-7 rounded-full border border-white/80 bg-[#087FC1]/20" />
-
-            {/* Product Image */}
-            <div className="relative z-10 flex items-center justify-center">
-              <img
-                src={imageUrl || '/images/limelight-pouch.jpg'}
-                alt="LimeLight Detergent Powder by Shri Industries"
-                className="relative z-10 mx-auto h-64 w-auto rounded-2xl object-contain drop-shadow-[0_24px_32px_rgba(16,55,101,0.24)] transition-transform duration-500 hover:scale-[1.03] sm:h-80"
-              />
-            </div>
-
-            {/* Premium Circular Podium Platform */}
-            <div className="relative -mt-6 h-12 w-72 rounded-[100%] border border-white bg-gradient-to-b from-white via-[#E6F4FC] to-[#BBDDF3] shadow-[0_18px_36px_rgba(16,55,101,0.18)] sm:w-80">
-              <div className="mx-auto mt-1.5 h-3 w-52 rounded-[100%] bg-[#103765]/10 blur-sm" />
-            </div>
+        {/* Right Column — Clean Product Showcase */}
+        <div className="flex items-center justify-center lg:col-span-6">
+          <div className="flex h-72 w-full max-w-md items-center justify-center rounded-2xl border border-white bg-white/80 p-4 shadow-lg shadow-[#103765]/5 sm:h-80 lg:h-[360px]">
+            <img
+              src={resolvedImg}
+              alt="Shri Industries LimeLight Detergent Powder"
+              loading="eager"
+              decoding="async"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/images/limelight-pouch.jpg';
+              }}
+              className="h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(16,55,101,0.16)]"
+            />
           </div>
         </div>
       </div>

@@ -29,6 +29,7 @@ import TestimonialsSection from '../components/home/TestimonialsSection';
 import StatsSection from '../components/home/StatsSection';
 import ManufacturingSection from '../components/home/ManufacturingSection';
 import FaqSection from '../components/home/FaqSection';
+import HomeContactSection from '../components/home/HomeContactSection';
 import usePageTitle from '../hooks/usePageTitle';
 
 const whyChooseItems = [
@@ -173,14 +174,15 @@ export default function Home() {
     <div>
       {/* 1. Hero Section */}
       <HeroSection
-        badge={hero.badgeText || 'Leading Detergent Manufacturer in India'}
-        headlinePrefix={hero.headline ? hero.headline : 'Trusted Detergent Solutions for a'}
-        headlineAccent={hero.headline ? '' : 'Cleaner, Healthier Life'}
+        badge={hero.badgeText || 'FMCG Detergent & Cleaning Solutions'}
+        headlinePrefix={hero.headline ? hero.headline : 'Powerful Cleaning.'}
+        headlineAccent={hero.headline ? '' : 'Trusted Quality.'}
         subtext={
           hero.subtext ||
-          'High-performance, consistent, and affordable detergent solutions crafted for households, retailers, and institutional buyers.'
+          'Delivering innovative cleaning solutions for a cleaner, brighter tomorrow.'
         }
         imageUrl={hero.imageUrl || '/images/limelight-pouch.jpg'}
+        products={products}
         primaryLabel="Explore Products"
         primaryTo="/products"
         secondaryLabel="Become a Distributor"
@@ -398,10 +400,10 @@ export default function Home() {
         />
       )}
 
-      {/* 9. Newsletter Subscription */}
-      {isVisible('newsletter') && <NewsletterSection />}
+      {/* 8. Contact Us */}
+      <HomeContactSection />
 
-      {/* 10. Distributor CTA (at the bottom) */}
+      {/* 9. Distributor CTA (at the bottom) */}
       {isVisible('distributorCta') && (
         <CTASection
           badge="B2B Partnership"

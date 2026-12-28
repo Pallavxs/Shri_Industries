@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { Toaster } from 'react-hot-toast';
 import { fetchCurrentUser } from './redux/slices/authSlice';
@@ -42,11 +42,18 @@ const AdminSettings = lazy(() => import('./admin/AdminSettings'));
 
 export default function App() {
   const dispatch = useDispatch();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
     dispatch(fetchCurrentUser());
     dispatch(fetchSiteContent());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
 
   return (
     <AppErrorBoundary>

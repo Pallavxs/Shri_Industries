@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Package, Users, Mail, Handshake, ArrowRight, Plus, FileEdit, FolderTree } from 'lucide-react';
 import { enquiryService } from '../services/enquiryService';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import ErrorState from '../components/common/ErrorState';
 
 const statusBadge = (status) => {
   switch (status) {
@@ -20,17 +21,31 @@ const statusBadge = (status) => {
 export default function Dashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await enquiryService.getDashboardStats();
+      setData(res.data);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to load dashboard metrics.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    enquiryService
-      .getDashboardStats()
-      .then((res) => setData(res.data))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+    loadDashboard();
+  }, [loadDashboard]);
 
   if (loading) {
     return <LoadingSpinner text="Loading dashboard metrics..." />;
+  }
+
+  if (error) {
+    return <ErrorState message={error} onRetry={loadDashboard} />;
   }
 
   const stats = data?.stats || {

@@ -6,34 +6,7 @@ const Product = require('../models/Product');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { uploadImageFile, deleteImageFile, isValidImageBuffer } = require('../utils/uploadHelper');
-
-const formatUser = (user) => {
-  const pic = user.profilePicture?.url
-    ? user.profilePicture
-    : user.avatar || { url: '', publicId: '' };
-  return {
-    id: user._id,
-    name: user.name,
-    email: user.email,
-    phone: user.phone,
-    role: user.role,
-    isActive: user.isActive,
-    profilePicture: pic,
-    avatar: pic,
-    businessName: user.businessName || '',
-  businessAddress: user.businessAddress || '',
-  notificationPreferences: user.notificationPreferences || {
-    enquiryUpdates: true,
-    productAnnouncements: false,
-    newsletter: false,
-    businessUpdates: false,
-  },
-  deactivationRequested: Boolean(user.deactivationRequested),
-  deactivationRequestedAt: user.deactivationRequestedAt || null,
-  createdAt: user.createdAt,
-  updatedAt: user.updatedAt,
-  };
-};
+const { toProfileUserDTO: formatUser } = require('../utils/userDto');
 
 const getMyProfile = asyncHandler(async (req, res, next) => {
   const user = await User.findById(req.user._id);

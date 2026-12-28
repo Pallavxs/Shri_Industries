@@ -108,6 +108,16 @@ const updateProfileValidator = [
     .withMessage('Phone number cannot be empty')
     .isLength({ min: 7, max: 20 })
     .withMessage('Please provide a valid phone number'),
+  body('businessName')
+    .optional()
+    .trim()
+    .isLength({ max: 150 })
+    .withMessage('Business name cannot exceed 150 characters'),
+  body('businessAddress')
+    .optional()
+    .trim()
+    .isLength({ max: 300 })
+    .withMessage('Business address cannot exceed 300 characters'),
 ];
 
 module.exports = {

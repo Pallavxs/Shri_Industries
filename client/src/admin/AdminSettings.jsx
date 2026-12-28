@@ -35,6 +35,21 @@ export default function AdminSettings() {
   const [savingPrefs, setSavingPrefs] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+    userService
+      .getMyProfile()
+      .then(({ data }) => {
+        if (!cancelled && data?.user) {
+          dispatch(setUser(data.user));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch]);
+
+  useEffect(() => {
     if (user) {
       setName(user.name || '');
       setPhone(user.phone || '');

@@ -109,16 +109,6 @@ export default function HomeContactSection() {
                 </a>
               )}
             </div>
-
-            <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-[#F5F8FC] shadow-sm">
-              <img
-                src="/images/manufacturing-facility.jpg"
-                alt="Shri Industries manufacturing facility"
-                loading="lazy"
-                decoding="async"
-                className="aspect-[16/9] w-full object-cover"
-              />
-            </div>
           </div>
 
           {/* Right Column — Contact Form */}

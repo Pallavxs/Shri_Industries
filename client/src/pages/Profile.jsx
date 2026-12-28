@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
@@ -50,6 +50,9 @@ export default function Profile() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
+  const mountUserRef = useRef(user);
+  const latestUserRef = useRef(user);
+  latestUserRef.current = user;
   const content = useSelector((state) => state.content.data);
   const contactInfo = content?.contact || {};
   const isAdmin = user?.role === 'admin';
@@ -109,6 +112,21 @@ export default function Profile() {
     businessUpdates: user?.notificationPreferences?.businessUpdates ?? false,
   });
   const [savingPrefs, setSavingPrefs] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    userService
+      .getMyProfile()
+      .then(({ data }) => {
+        if (!cancelled && data?.user && latestUserRef.current === mountUserRef.current) {
+          dispatch(setUser(data.user));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch]);
 
   useEffect(() => {
     if (user) {
