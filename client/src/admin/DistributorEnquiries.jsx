@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Search, Trash2, Eye, X } from 'lucide-react';
 import { enquiryService } from '../services/enquiryService';
@@ -13,18 +14,25 @@ export default function DistributorEnquiries() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [selected, setSelected] = useState(null);
+  const [searchParams] = useSearchParams();
+  const focusId = searchParams.get('id') || '';
 
   const loadEnquiries = useCallback(async () => {
     setLoading(true);
     try {
       const { data } = await enquiryService.getDistributors({ search, status: statusFilter });
-      setEnquiries(data.enquiries || []);
+      const list = data.enquiries || [];
+      setEnquiries(list);
+      if (focusId) {
+        const match = list.find((item) => item._id === focusId);
+        if (match) setSelected(match);
+      }
     } catch {
       toast.error('Failed to load distributor enquiries.');
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter]);
+  }, [search, statusFilter, focusId]);
 
   useEffect(() => {
     loadEnquiries();

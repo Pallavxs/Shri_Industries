@@ -19,8 +19,11 @@ const getDashboardStats = asyncHandler(async (req, res) => {
     User.countDocuments(),
     Contact.countDocuments(),
     DistributorEnquiry.countDocuments(),
-    Contact.find().sort({ createdAt: -1 }).limit(5),
-    DistributorEnquiry.find().sort({ createdAt: -1 }).limit(5),
+    Contact.find().select('name subject status createdAt').sort({ createdAt: -1 }).limit(5),
+    DistributorEnquiry.find()
+      .select('businessName fullName city state status createdAt')
+      .sort({ createdAt: -1 })
+      .limit(5),
   ]);
 
   res.status(200).json({

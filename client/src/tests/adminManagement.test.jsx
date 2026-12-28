@@ -4,8 +4,10 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
+import { MemoryRouter } from 'react-router-dom';
 
 import contentReducer from '../redux/slices/contentSlice';
+import Dashboard from '../admin/Dashboard';
 import UsersManagement from '../admin/UsersManagement';
 import TestimonialsManagement from '../admin/TestimonialsManagement';
 import FaqManagement from '../admin/FaqManagement';
@@ -191,6 +193,53 @@ describe('Admin Management Pages Integration', () => {
 
     await waitFor(() => {
       expect(searchSpy).toHaveBeenCalled();
+    });
+  });
+
+  it('renders Admin Dashboard live stats, recent contact enquiry link, and refreshes data', async () => {
+    const dashSpy = vi.spyOn(enquiryService, 'getDashboardStats').mockResolvedValue({
+      data: {
+        stats: {
+          totalProducts: 3,
+          totalUsers: 2,
+          totalContacts: 1,
+          totalDistributors: 0,
+        },
+        recentContacts: [
+          {
+            _id: 'c1',
+            name: 'Pallav Shrivastava',
+            subject: 'Product Bulk Order',
+            status: 'New',
+            createdAt: '2026-12-28T08:00:00.000Z',
+          },
+        ],
+        recentDistributors: [],
+      },
+    });
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Pallav Shrivastava')).toBeInTheDocument();
+    });
+
+    expect(screen.getByText('3')).toBeInTheDocument();
+    expect(screen.getByText('2')).toBeInTheDocument();
+    expect(screen.getByText('1 (100%)')).toBeInTheDocument();
+    expect(screen.getByText('No distributor applications yet.')).toBeInTheDocument();
+
+    const enquiryLink = screen.getByRole('link', { name: /pallav shrivastava/i });
+    expect(enquiryLink).toHaveAttribute('href', '/admin/enquiries/contact?id=c1');
+
+    await user.click(screen.getByRole('button', { name: /refresh/i }));
+    await waitFor(() => {
+      expect(dashSpy).toHaveBeenCalledTimes(2);
     });
   });
 });

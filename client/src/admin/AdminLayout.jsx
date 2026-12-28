@@ -78,6 +78,14 @@ export default function AdminLayout() {
     };
   }, [sidebarOpen]);
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const handleLogout = async () => {
     await dispatch(logoutUser());
     navigate('/login');
@@ -147,27 +155,25 @@ export default function AdminLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F5F8FC]">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 lg:block">
-        <div className="sticky top-0 h-screen">
-          <SidebarContent />
-        </div>
+    <div className="min-h-screen bg-[#F5F8FC]">
+      {/* Fixed Desktop Sidebar */}
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-64 lg:flex-col">
+        <SidebarContent />
       </aside>
 
-      {/* Mobile Sidebar */}
+      {/* Mobile Sidebar Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="fixed inset-0 bg-slate-900/60" onClick={() => setSidebarOpen(false)} />
-          <aside className="relative z-10 w-64 max-w-[80vw]">
+          <aside className="relative z-10 h-full w-64 max-w-[80vw]">
             <SidebarContent />
           </aside>
         </div>
       )}
 
-      {/* Main Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E2E8F0] bg-white px-4 py-3.5 sm:px-6">
+      {/* Main Content Area */}
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-64">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[#E2E8F0] bg-white px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
