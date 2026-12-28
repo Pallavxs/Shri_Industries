@@ -388,7 +388,20 @@ export default function Home() {
         />
       )}
 
-      {/* 9. Distributor CTA */}
+      {/* 9. Frequently Asked Questions (Published only) */}
+      {isVisible('faq') && (
+        <FaqSection
+          faqs={faqs}
+          loading={loadingFaqs}
+          error={faqsError}
+          onRetry={loadHomeData}
+        />
+      )}
+
+      {/* 9. Newsletter Subscription */}
+      {isVisible('newsletter') && <NewsletterSection />}
+
+      {/* 10. Distributor CTA (at the bottom) */}
       {isVisible('distributorCta') && (
         <CTASection
           badge="B2B Partnership"
@@ -401,18 +414,10 @@ export default function Home() {
         />
       )}
 
-      {/* 10. Newsletter Subscription */}
+      {/* 11. Newsletter Subscription */}
       {isVisible('newsletter') && <NewsletterSection />}
 
-      {/* 11. FAQ (Published only — at the bottom before Footer) */}
-      {isVisible('faq') && (
-        <FaqSection
-          faqs={faqs}
-          loading={loadingFaqs}
-          error={faqsError}
-          onRetry={loadHomeData}
-        />
-      )}
+    
     </div>
   );
 }
