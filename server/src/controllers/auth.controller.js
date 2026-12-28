@@ -24,7 +24,7 @@ const register = asyncHandler(async (req, res, next) => {
   });
 
   const token = signToken(user._id, user.role);
-  res.cookie('token', token, getCookieOptions());
+  res.cookie('token', token, getCookieOptions(req));
 
   res.status(201).json({
     success: true,
@@ -46,7 +46,7 @@ const login = asyncHandler(async (req, res, next) => {
   }
 
   const token = signToken(user._id, user.role);
-  res.cookie('token', token, getCookieOptions());
+  res.cookie('token', token, getCookieOptions(req));
 
   res.status(200).json({
     success: true,
@@ -56,7 +56,7 @@ const login = asyncHandler(async (req, res, next) => {
 });
 
 const logout = asyncHandler(async (req, res) => {
-  const opts = getCookieOptions();
+  const opts = getCookieOptions(req);
   res.clearCookie('token', {
     httpOnly: opts.httpOnly,
     secure: opts.secure,
@@ -166,7 +166,7 @@ const changePassword = asyncHandler(async (req, res, next) => {
   await user.save();
 
   const token = signToken(user._id, user.role);
-  res.cookie('token', token, getCookieOptions());
+  res.cookie('token', token, getCookieOptions(req));
 
   res.status(200).json({
     success: true,

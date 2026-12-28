@@ -18,12 +18,18 @@ const verifyToken = (token) => {
   return jwt.verify(token, secret);
 };
 
-const getCookieOptions = () => {
-  const isProd = process.env.NODE_ENV === 'production';
-  const sameSite = process.env.COOKIE_SAME_SITE || (isProd ? 'none' : 'lax');
+const getCookieOptions = (req) => {
+  const isHttpsRequest = Boolean(
+    req && (req.secure || req.headers?.['x-forwarded-proto'] === 'https')
+  );
+  const isProdOrHosted =
+    process.env.NODE_ENV === 'production' ||
+    process.env.RENDER === 'true' ||
+    isHttpsRequest;
+  const sameSite = process.env.COOKIE_SAME_SITE || (isProdOrHosted ? 'none' : 'lax');
   return {
     httpOnly: true,
-    secure: isProd || sameSite === 'none',
+    secure: isProdOrHosted || sameSite === 'none',
     sameSite,
     maxAge: 24 * 60 * 60 * 1000,
     path: '/',

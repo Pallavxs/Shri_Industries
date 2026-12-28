@@ -10,6 +10,18 @@ const protect = asyncHandler(async (req, res, next) => {
     token = req.headers.authorization.split(' ')[1];
   }
 
+  if (process.env.AUTH_DEBUG === 'true') {
+    console.info('[AUTH_DEBUG]', {
+      path: req.originalUrl,
+      hasCookieHeader: Boolean(req.headers.cookie),
+      hasTokenCookie: Boolean(req.cookies?.token),
+      hasAuthHeader: Boolean(req.headers.authorization),
+      origin: req.headers.origin || null,
+      forwardedProto: req.headers['x-forwarded-proto'] || null,
+      nodeEnv: process.env.NODE_ENV || 'development',
+    });
+  }
+
   if (!token) {
     return next(new AppError('Authentication required. Please log in.', 401));
   }
